@@ -521,13 +521,14 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
       ui.rMore = R.btn(g, "+15 s BOARDING", "more time to read the rules and get on", () => R.say("raid more"), { cls: "b-sky" });
       ui.rClose = R.btn(g, "CLOSE THE ARENA", "after the raid: 10 s to walk to the middle, then it folds (it does this by itself 45 s after the end)", () => R.say("raid close"),
         { cls: "b-go big1", confirm: "Close the arena? Everyone gets 10 seconds to walk to the middle, then it folds back into the Great Hall." });
+      ui.rRescue = R.btn(g, "RESCUE EVERYONE", "frees every frozen player and lifts anyone stuck on the floor - use it any time in the fight", () => R.say("raid rescue"), { cls: "b-go big1" });
       R.btn(g, "STOP THE RAID", "the arena folds, the crown comes back down", () => R.say("raid stop"), { cls: "b-stop big1", confirm: "Stop the raid now? Nobody wins and the arena folds back into the castle." });
       ui.rDiff = R.choices(p, "Difficulty (change it any time)", [["easy", "EASY", "slow attacks, long warnings, no storm"], ["normal", "NORMAL", "standard"], ["hard", "HARD", "faster, more platforms hit"], ["brutal", "BRUTAL", "relentless, 2 shatter storms"]], (v) => R.say("raid " + v));
       R.h3(p, "Make it easier or harder right now");
       g = R.grid(p);
       R.btn(g, "HER LIFE -10%", "help the raiders", () => R.say("raid hp-"), { cls: "b-go" });
       R.btn(g, "HER LIFE +10%", "make it last longer", () => R.say("raid hp+"), { cls: "b-warn" });
-      R.btn(g, "FREE EVERYONE", "every frozen player is freed (ice lifts carry them up)", () => R.say("raid revive"), { cls: "b-go" });
+      R.btn(g, "RESCUE EVERYONE", "every frozen player is freed, and anyone stuck on the floor gets an ice lift", () => R.say("raid rescue"), { cls: "b-go" });
       R.btn(g, "LIGHT THE BEACON", "the gold step at her face lights now", () => R.say("raid beacon"), { cls: "b-go" });
       ui.rPause = R.btn(g, "PAUSE HER ATTACKS", "", () => R.say(ui.rpaused ? "raid resume" : "raid pause"), { cls: "b-sky" });
       R.h3(p, "Send an attack now");
@@ -634,7 +635,7 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
           const key = E.length ? E[E.length - 1].n + ":" + E.length : "";
           if (key !== ui.cKey) { ui.cKey = key; ui.cFeed.textContent = "";
             E.slice().reverse().forEach((e) => ui.cFeed.append(h("p", { class: e.p >= 2 ? (GOLD[e.k] ? "gd" : "hi") : GOLD[e.k] ? "gd" : "" }, h("span", { class: "tt", text: clock(e.s * 1000) }), h("b", { text: e.h }), e.m))); } }
-        R.lit(ui.rStart, Q.ph === "idle"); R.lit(ui.rClose, Q.ph === "won" || Q.ph === "lost"); R.lit(ui.rGo, Q.ph === "board"); R.lit(ui.rNow, Q.ph === "idle" || Q.ph === "board"); R.lit(ui.rMore, Q.ph === "board"); R.lit(ui.rRules, ui.rrules); ui.rDiff.set(ui.rdiff); ui.rAtk.set(undefined);
+        R.lit(ui.rStart, Q.ph === "idle"); R.lit(ui.rRescue, Q.ph === "fight"); R.lit(ui.rClose, Q.ph === "won" || Q.ph === "lost"); R.lit(ui.rGo, Q.ph === "board"); R.lit(ui.rNow, Q.ph === "idle" || Q.ph === "board"); R.lit(ui.rMore, Q.ph === "board"); R.lit(ui.rRules, ui.rrules); ui.rDiff.set(ui.rdiff); ui.rAtk.set(undefined);
         setText(ui.rPause.lab, Q.paused ? "RESUME HER ATTACKS" : "PAUSE HER ATTACKS"); setText(ui.rPause.sub, Q.paused ? "she is holding back" : "the platforms keep moving"); R.lit(ui.rPause, !!Q.paused);
         setText(ui.rSfx.lab, ui.rsfx ? "RAID SOUNDS: ON" : "RAID SOUNDS: OFF"); R.lit(ui.rSfx, ui.rsfx);
         ui.rmus = Q.music !== false; setText(ui.rMus.lab, ui.rmus ? "RAID MUSIC: ON" : "RAID MUSIC: OFF"); R.lit(ui.rMus, ui.rmus);

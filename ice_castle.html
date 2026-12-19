@@ -1128,7 +1128,15 @@
         if (a === "wisps") return wisps();
         if (a === "storm") return storm();
         if (a === "beacon") return lightBeacon(false);
-        if (a === "revive") return reviveAll(null);
+        if (a === "revive" || a === "rescue") {          // the host's RESCUE EVERYONE: every frozen player is freed, and anyone stuck on the floor gets an ice lift
+          if (R.ph !== "fight") return "ONLY DURING THE FIGHT";
+          const t = now(), stuck = []; let up = 0;
+          R.P.forEach((q) => { if (q.st === "in") stuck.push(q); });                 // (only those already up: the frozen get their own lift when freed)
+          const r = reviveAll(null);
+          stuck.forEach((q) => { if (q.st !== "in" || REMOTES.has(q.id) || q.last || q.cell || q.plat !== -1 || !q.posAt || typeof q.x !== "number") return;
+            q.liftAt = t; const d = lift(q.x, q.z, 0); q.grace = Math.max(q.grace, t + d + 2000); up++; });
+          if (up) call("rescue", "LIFTS SENT", up + " player" + (up > 1 ? "s" : "") + " stuck on the floor got an ice lift.", 2, 5000);
+          return (r === "NOBODY IS FROZEN" ? "NOBODY WAS FROZEN" : r) + (up ? " + " + up + " LIFTED OFF THE FLOOR" : ""); }
         if (a === "pause") { R.paused = true; return "HER ATTACKS ARE PAUSED"; }
         if (a === "resume") { R.paused = false; R.nextAtk = now() + 2500; return "HER ATTACKS RESUME"; }
         if (a === "hp+") { R.hp = clamp(R.hp + Math.ceil(R.hpMax * 0.1), 1, R.hpMax); lifeBar(); return "HER LIFE: " + R.hp + " / " + R.hpMax; }
