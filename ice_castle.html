@@ -41,7 +41,7 @@
 (function () {
   "use strict";
   const BASE = "https://raw.githubusercontent.com/dinopawnz/icecastle/main/";
-  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"0a1dee","ic_base_d":"eaa798","ic_col":"776a77","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"0747e8","ic_f2":"50dded","ic_f2_d":"739197","ic_f3":"767625","ic_f3_c":"3711a5","ic_f3_d":"a90836","ic_hall":"2ebe9b","ic_hall_d":"448dec","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"2e1d03","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"ab11cc","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_fight":"76ada3","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_revived":"b987b7","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_win":"91cce3","icr_ban_wisps":"4aa6bc","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"88c2eb","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"98c130","icr_lance":"603218","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rules":"e303b9","icr_safe":"a163fb","icr_shadow":"50ef2d","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"e6052c","icr_spikes":"68eed5","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"83420c"};                    // per-file versions: only changed files carry one, so players keep the rest cached
+  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"0a1dee","ic_base_d":"eaa798","ic_col":"776a77","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"0747e8","ic_f2":"50dded","ic_f2_d":"739197","ic_f3":"767625","ic_f3_c":"3711a5","ic_f3_d":"a90836","ic_hall":"2ebe9b","ic_hall_d":"448dec","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"2e1d03","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"6d6578","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_fight":"76ada3","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_revived":"b987b7","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_win":"91cce3","icr_ban_wisps":"4aa6bc","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"88c2eb","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"98c130","icr_lance":"603218","icr_mandala":"f7ce97","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rose":"d441c8","icr_rules":"e303b9","icr_safe":"a163fb","icr_shadow":"50ef2d","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"e6052c","icr_spikes":"754776","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"83420c"};                    // per-file versions: only changed files carry one, so players keep the rest cached
   const HOST_CODE = "4237";             // I-C-E-S on a phone keypad
   const AUTO_BUILD_MS = 0;              // e.g. 60000 = build by itself a minute after loading
   const FRONT = 118;                    // the arrival point is this far in front of the keep's centre
@@ -438,7 +438,7 @@
         // what the arena replaces: the Great Hall's floor, furniture, statues, throne, harps, the helix stair, and the inside decoration
         RAID_HIDE.forEach((m) => { if (m.parentNode) { R.hidden.push([m, m.parentNode]); m.remove(); } });
         tween(CROWN, "y", 0, CROWN_UP, 12000, "easeInOutCubic");
-        const A = R.arena = el("m-group", { sx: 0.22, sz: 0.22 }, R.G); model("icr_arena", {}, A);
+        const A = R.arena = el("m-group", { sx: 0.22, sz: 0.22 }, R.G); model("icr_arena", {}, A); model("icr_mandala", { y: 0.035, sx: 36, sy: 1, sz: 36 }, A);          // round her feet, a 72 m stained-glass rose
         tween(A, "sx", 0.22, 1, 7000, "easeOutCubic"); tween(A, "sz", 0.22, 1, 7000, "easeOutCubic");
         const W = el("m-group", { sy: 0.02 }, R.G); model("icr_wall", {}, W); later(2500, () => tween(W, "sy", 0.02, 1, 6000, "easeOutCubic"));
         R.probe = el("m-position-probe", { range: 130, interval: 500, y: 10 }, R.G);
@@ -463,7 +463,7 @@
         const breathe = el("m-group", {}, sway); anim(breathe, "sy", 1, 1.018, 4200, { pingPong: true, easing: "easeInOutSine" });
         model("icq_body", { sx: BODY_S, sy: BODY_S, sz: BODY_S }, breathe);
         const halo = el("m-group", { y: 11.6, z: -2.1 }, sway); R.halo = halo; R.spin2 = el("m-group", {}, halo); const spin = el("m-group", {}, R.spin2); anim(spin, "rz", 0, 360, 80000);
-        model("icq_ring", {}, spin);
+        model("icq_ring", {}, spin); model("icr_rose", { z: -0.12, sx: 4.7, sy: 4.7, sz: 4.7 }, spin);          // her halo: a stained-glass rose window
         for (let j = 0; j < 16; j++) { const a = j * 22.5 * Math.PI / 180; R.blades.push(model("icq_blade", { x: 5.0 * Math.sin(a), y: 5.0 * Math.cos(a), rz: -j * 22.5 }, spin)); }
         R.hands = [-1, 1].map((sg) => { const h = el("m-group", { x: sg * 8.8, y: 13, z: 3.2 }, B), bob = el("m-group", {}, h);
           anim(bob, "y", -0.6, 0.6, 3800 + sg * 400, { pingPong: true, easing: "easeInOutSine" }); model("icq_hand", { sx: HAND_S * sg, sy: HAND_S, sz: HAND_S }, bob);
@@ -479,7 +479,7 @@
           dress(p, t + 3000 + ri * 900 + j * 40); p.pause = 1e15; R.plats.push(p); } });
         // download everything that appears later now, so it is instant when it does
         const PRE = el("m-group", { y: -30, sx: 0.01, sy: 0.01, sz: 0.01 }, R.G);
-        ["icr_shadow", "icr_lance", "icr_spear", "icr_bolt", "icr_wisp", "icr_cell", "icr_note", "icr_perch", "icr_beacon", "icr_bpad", "icr_spikes", "icr_icicle", "icr_shock", "icr_beam", "icr_burst", "icr_pip", "icr_arrow", "icr_tide"].concat(BANNERS.map((b) => "icr_ban_" + b)).forEach((f) => model(f, {}, PRE));
+        ["icr_shadow", "icr_rose", "icr_mandala", "icr_lance", "icr_spear", "icr_bolt", "icr_wisp", "icr_cell", "icr_note", "icr_perch", "icr_beacon", "icr_bpad", "icr_spikes", "icr_icicle", "icr_shock", "icr_beam", "icr_burst", "icr_pip", "icr_arrow", "icr_tide"].concat(BANNERS.map((b) => "icr_ban_" + b)).forEach((f) => model(f, {}, PRE));
         later(12000, () => PRE.remove());
         R.tk = later(250, tick);
         sfx("df_whiteout.mp3", 0.8);
@@ -641,7 +641,7 @@
         const g = el("m-group", { y: 0.02 }, p.gm), pl = el("m-group", { sx: p.hw, sz: p.hw }, g); model("icr_lance", {}, pl);
         const sp = el("m-group", { y: 0.1, sy: 0.25 }, g); model("icr_spear", {}, sp);
         const ar = el("m-group", { y: 7.5 }, g), arb = el("m-group", {}, ar); anim(arb, "y", 0, 1.6, 900, { pingPong: true, easing: "easeInOutSine" });     // a big gold arrow bobbing over it: GATHER HERE
-        const ars = el("m-group", { sx: 1.6, sy: 1.6, sz: 1.6 }, arb); anim(ars, "ry", 0, 360, 4000); model("icr_arrow", {}, ars);
+        const ars = el("m-group", { sx: 1.6, sy: 1.6, sz: 1.6 }, arb); anim(ars, "ry", 0, 360, 6000); model("icr_arrow", {}, ars);
         const pips = []; for (let j = 0; j < 6; j++) { const [x, z] = polar(j * 60 + 30, 1.5), pg = el("m-group", { x, y: 0.1, z, sy: 0.05 }, g); model("icr_pip", {}, pg); pips.push(pg); }
         p.lance = { g, sp, pips, lit: 0, charge: 0, shown: 0.25, by: new Map() }; R.lances.push(p);
       }
