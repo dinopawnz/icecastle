@@ -41,7 +41,7 @@
 (function () {
   "use strict";
   const BASE = "https://raw.githubusercontent.com/dinopawnz/icecastle/main/";
-  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"0a1dee","ic_base_d":"eaa798","ic_col":"776a77","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"0747e8","ic_f2":"50dded","ic_f2_d":"739197","ic_f3":"767625","ic_f3_c":"3711a5","ic_f3_d":"a90836","ic_hall":"2ebe9b","ic_hall_d":"448dec","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"2e1d03","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"7866e7","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_fight":"76ada3","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_revived":"b987b7","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_win":"91cce3","icr_ban_wisps":"4aa6bc","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"88c2eb","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"98c130","icr_lance":"603218","icr_mandala":"f7ce97","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rose":"d441c8","icr_rules":"e303b9","icr_safe":"a163fb","icr_shadow":"50ef2d","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"e6052c","icr_spikes":"754776","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"83420c"};                    // per-file versions: only changed files carry one, so players keep the rest cached
+  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"0a1dee","ic_base_d":"66b93b","ic_col":"776a77","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"e27e08","ic_f2":"b6f756","ic_f2_d":"87adce","ic_f3":"26974f","ic_f3_c":"fffc00","ic_f3_d":"5d99e6","ic_hall":"d379ad","ic_hall_d":"60b2e7","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"0450cb","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"7866e7","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_fight":"76ada3","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_revived":"b987b7","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_win":"91cce3","icr_ban_wisps":"4aa6bc","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"88c2eb","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"98c130","icr_lance":"603218","icr_mandala":"6f8858","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rose":"d441c8","icr_rules":"e303b9","icr_safe":"a163fb","icr_shadow":"50ef2d","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"e6052c","icr_spikes":"754776","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"83420c"};                    // per-file versions: only changed files carry one, so players keep the rest cached
   const HOST_CODE = "4237";             // I-C-E-S on a phone keypad
   const AUTO_BUILD_MS = 0;              // e.g. 60000 = build by itself a minute after loading
   const FRONT = 118;                    // the arrival point is this far in front of the keep's centre
@@ -374,18 +374,19 @@
       function player(id) {
         let q = R.P.get(id);
         if (!q) { q = { id, st: R.ph === "fight" ? "in" : "new", grace: now() + 4000, plat: -1, platAt: 0, lx: 0, lz: 0, x: 0, y: 0, z: 0, seen: 0, dmg: 0, rescues: 0, revs: 0, deaths: 0, cell: null }; R.P.set(id, q); }
-        q.seen = now(); return q;
+        q.seen = now(); if (q.st === "spec" && R.ph === "fight") { q.st = "in"; q.grace = now() + ARM_GRACE; }        // a spectator who steps into the fight is a raider
+        return q;
       }
       function onFloor(kind, id, P, cx, cz) {
-        if (kind === "end") return; const t = now(), q = player(id); q.x = cx + P[0]; q.z = cz + P[2]; q.y = 0; q.plat = -1; q.surf = null;
+        if (kind === "end") return; const t = now(), q = player(id); q.x = cx + P[0]; q.z = cz + P[2]; q.y = 0; q.plat = -1; q.surf = null; q.last = null;
         if (R.ph !== "fight") return;
         if (q.st === "in" && R.armed && t > q.grace) freeze(q, null, q.x, q.z);
         else if (q.st === "dead" && (!q.cell || q.cell.p || (q.cell.y < 0.5 && Math.hypot(q.x - q.cell.x, q.z - q.cell.z) > 3) || q.cell.y >= 0.5)) cellAt(q, null, q.x, q.z);       // out of the cell: it closes round them again
       }
       function onPlat(p, kind, id, P) {
         const q = player(id), t = now();
-        if (kind === "end") { p.on.delete(id); if (q.plat === p.i) q.plat = -1; if (q.surf === p.on) q.surf = null; return; }
-        p.on.set(id, t); q.plat = p.i; q.surf = p.on;      // ON from collisionstart until collisionend - standing still sends no events, and still counts
+        if (kind === "end") { if (q.surf === p.on) q.surf = null; return; }     // (a moving platform can drop out from under your feet for a moment: "end" only clears the strict flag)
+        p.on.set(id, t); q.plat = p.i; q.surf = p.on; q.last = p.on;      // ON from collisionstart until collisionend - standing still sends no events, and still counts
         q.platAt = t; q.lx = P[0]; q.lz = P[2]; const w = ppos(p, t, P[0], P[2]); q.x = w[0]; q.y = w[1]; q.z = w[2];
         if (q.st === "dead" && (!q.cell || q.cell.p !== p || Math.hypot(P[0] - q.cell.x, P[2] - q.cell.z) > 3)) cellAt(q, p, P[0], P[2]);
       }
@@ -469,7 +470,7 @@
           anim(bob, "y", -0.6, 0.6, 3800 + sg * 400, { pingPong: true, easing: "easeInOutSine" }); model("icq_hand", { sx: HAND_S * sg, sy: HAND_S, sz: HAND_S }, bob);
           const H = { g: h, bob, home: [sg * 8.8, 13, 3.2], on: new Map(), vuln: 0, tickAt: 0, mark: null };
           H.pad = PAD({ y: 3.9 * HAND_S / 4.6, width: 2.6 * HAND_S / 4.6, height: 0.5, depth: 6.4 * HAND_S / 4.6 }, bob, PAD_MS);          // the back of the gauntlet can be stood on (tracked like a platform)
-          listen(H.pad, (k, id) => { const q = player(id); if (k === "end") { H.on.delete(id); if (q.surf === H.on) q.surf = null; return; } H.on.set(id, now()); q.plat = -4; q.platAt = now(); q.surf = H.on; });
+          listen(H.pad, (k, id) => { const q = player(id); if (k === "end") { if (q.surf === H.on) q.surf = null; return; } H.on.set(id, now()); q.plat = -4; q.platAt = now(); q.surf = H.on; q.last = H.on; });
           return H; });
         // the platforms. Each owns its own patch of air (they can never touch); visual model + its pad ride in one group
         RINGS.forEach((RG, ri) => { for (let j = 0; j < RG.n; j++) {
@@ -536,11 +537,11 @@
 
       // ---------------------------------------------------------------- freezing, ice cells, rescues
       function freeze(q, p, x, z) {
-        if (q.st !== "in") return; q.st = "dead"; q.deaths++; q.plat = -1; cellAt(q, p, x, z);
+        if (q.st !== "in") return; q.st = "dead"; q.deaths++; q.plat = -1; q.last = null; q.surf = null; cellAt(q, p, x, z);
         const t = now(); if (t - (R.lastFreeze || 0) > 1200) { R.lastFreeze = t; sfx("df_freeze.mp3", 0.7); }
       }
       // the cell: on a platform (rides with it) or on the floor. Walls + roof are pads; the roof is gold: stand on it to free them
-      function freezeAt(q, x, y, z) { if (q.st !== "in") return; q.st = "dead"; q.deaths++; q.plat = -1; cellAt(q, null, x, z, y); const t = now(); if (t - (R.lastFreeze || 0) > 1200) { R.lastFreeze = t; sfx("df_freeze.mp3", 0.7); } }
+      function freezeAt(q, x, y, z) { if (q.st !== "in") return; q.st = "dead"; q.deaths++; q.plat = -1; q.last = null; q.surf = null; cellAt(q, null, x, z, y); const t = now(); if (t - (R.lastFreeze || 0) > 1200) { R.lastFreeze = t; sfx("df_freeze.mp3", 0.7); } }
       function cellAt(q, p, x, z, y) {
         if (q.cell) dropCell(q);
         const par = p ? p.gm : R.G, c = { q, p, x, z, y: y || 0, thaw: 0, roof: new Map() };
@@ -550,7 +551,7 @@
         model("icr_note", { "visible-to": String(q.id) }, c.g);
         [[2.2, 0, 0.3, 4.4], [-2.2, 0, 0.3, 4.4], [0, 2.2, 4.4, 0.3], [0, -2.2, 4.4, 0.3]].forEach(([wx, wz, w, d]) => PAD({ x: wx, y: 2.05, z: wz, width: w, height: 4.1, depth: d }, c.g));
         c.roofPad = PAD({ y: 4.25, width: 4.7, height: 0.3, depth: 4.7 }, c.g, PAD_MS);
-        listen(c.roofPad, (k, id) => { const r = player(id); if (k === "end") { c.roof.delete(id); if (r.surf === c.roof) r.surf = null; } else if (r.st === "in") { c.roof.set(id, now()); r.plat = -2; r.platAt = now(); r.surf = c.roof; } });
+        listen(c.roofPad, (k, id) => { const r = player(id); if (k === "end") { if (r.surf === c.roof) r.surf = null; } else if (r.st === "in") { c.roof.set(id, now()); r.plat = -2; r.platAt = now(); r.surf = c.roof; r.last = c.roof; } });
         q.cell = c; R.cells.add(c); if (p) p.cells = (p.cells || new Set()).add(c);
       }
       function dropCell(q) { const c = q.cell; if (!c) return; c.g.remove(); R.cells.delete(c); if (c.p && c.p.cells) c.p.cells.delete(c); q.cell = null; }
@@ -563,7 +564,7 @@
         if (!quiet) sfx("df_crack.mp3", 0.6);
       }
       function lift(x, z, y0) {                       // returns how long the ride takes
-        y0 = y0 || 0; const t = now(); let best = null, bd = 1e9;
+        y0 = (y0 || 0) - 0.35; const t = now(); let best = null, bd = 1e9;           // (starts just under their feet and rises into them, like a platform lifting its riders)
         R.plats.forEach((p) => { if (p.gone || (p.hold && p.hold > t)) return; const c = ppos(p, t), d = Math.hypot(c[0] - x, c[2] - z); if (d < bd) { bd = d; best = p; } });     // (one lift per platform)
         let tx = x, ty = Math.max(y0, 10.5), tz = z;
         if (best) { const tEnd = best.leg ? Math.max(t, best.leg.t0 + best.leg.dur) : t; best.hold = tEnd + 14000; best.pause = Math.max(best.pause, best.hold);     // it holds still (after its current move) while the lift docks
@@ -573,7 +574,7 @@
         const dur = clamp(Math.hypot(tx - x, ty - y0, tz - z) / 3.2 * 1000, 2500, 8000);
         const g = el("m-group", { x: r3(x), y: r3(y0), z: r3(z), sx: 1.8, sy: 1.8, sz: 1.8 }, R.G); model("icr_perch", {}, g); g._dock = best;
         const pad = PAD({ y: -0.11 / 1.8, width: 2.75, height: 0.17, depth: 2.75 }, g, PAD_MS);               // 4.95 m square: catches the rescuers on the roof too
-        listen(pad, (k, id) => { if (k !== "end") { const q = player(id); q.plat = -3; q.platAt = now(); q.surf = null; } });
+        listen(pad, (k, id) => { if (k !== "end") { const q = player(id); q.plat = -3; q.platAt = now(); q.surf = null; q.last = null; } });
         later(400, () => { if (!g.parentNode) return; glide(g, "y", y0, ty, dur, "easeInOutSine"); glide(g, "x", x, tx, dur, "easeInOutSine"); glide(g, "z", z, tz, dur, "easeInOutSine"); });
         later(400 + dur + 9000, () => { tween(g, "sx", 1.8, 0.02, 900, "easeInQuad"); tween(g, "sz", 1.8, 0.02, 900, "easeInQuad"); later(950, () => g.remove()); });
         return 400 + dur;
@@ -863,7 +864,7 @@
           if (p.gone) { if (fight && t >= p.back && !R.nova && !R.storm) regen(p); return; }
           if (!p.leg && t >= p.pause && fight && !p.warn && !(p.safe && R.nova)) nextLeg(p, t);
           if (p.warn && t >= p.warn.at) { if (p.warn.swipe) { unmark(p, "warn"); knock(p); } else shatter(p, 0, true); }
-          p.on.forEach((at, id) => { const q = R.P.get(id); if (!q || q.surf !== p.on) p.on.delete(id); });
+          p.on.forEach((at, id) => { const q = R.P.get(id); if (!q || q.last !== p.on) p.on.delete(id); });
         });
         if (!fight) return;
         // the nova and the storm land
@@ -872,19 +873,19 @@
         if (R.storm && t >= R.storm.at) { wave(1500, 1.4); R.plats.forEach((p) => { const d = Math.hypot(p.hx, p.hz); Lf((d - 30) / 70 * 1800, () => shatter(p, 5000, true)); }); R.storm = null; sfx("df_shatter.mp3"); R.nextAtk = t + 10000; }
         // lances charge (1 alone, faster with up to 4 people on it) or drain
         R.lances.slice().forEach((p) => { const L = p.lance; let k = 0;
-          p.on.forEach((at, id) => { const q = R.P.get(id); if (q && q.st === "in" && q.surf === p.on) { k++; L.by.set(id, t); } });
+          p.on.forEach((at, id) => { const q = R.P.get(id); if (q && q.st === "in" && q.last === p.on) { k++; L.by.set(id, t); } });       // gold: you count until you land somewhere else
           L.by.forEach((at, id) => { if (t - at > 3000) L.by.delete(id); });
           L.charge = clamp(L.charge + (k ? 0.25 / CHARGE_S * (1 + 0.6 * (Math.min(k, 4) - 1)) : -0.25 / (CHARGE_S * 1.5)), 0, 1);
           const show = 0.25 + 0.75 * L.charge; if (Math.abs(show - L.shown) > 0.05) { tween(L.sp, "sy", L.shown, show, 260, "linear"); L.shown = show; }
           const lit = Math.floor(L.charge * 6 + 1e-6); if (lit !== L.lit) { L.pips.forEach((pg, j) => { const want = j < lit ? 1 : 0.05, was = j < L.lit ? 1 : 0.05; if (want !== was) tween(pg, "sy", was, want, 200, want > 0.5 ? "easeOutBack" : "easeInQuad"); }); if (lit > L.lit) sfx("df_pop.mp3", 0.25); L.lit = lit; }
           if (L.charge >= 1) fire(p); });
         R.hands.forEach((h) => { if (!h.vuln || t > h.vuln || t < h.tickAt) return; h.tickAt = t + 500; const on = [];
-          h.on.forEach((at, id) => { const q = R.P.get(id); if (q && q.st === "in" && q.surf === h.on) on.push(q); else if (!q || q.surf !== h.on) h.on.delete(id); });
+          h.on.forEach((at, id) => { const q = R.P.get(id); if (q && q.st === "in" && q.last === h.on) on.push(q); else if (!q || q.last !== h.on) h.on.delete(id); });
           if (!on.length) return; const dmg = 0.15 * Math.min(on.length, 4); on.forEach((q) => { q.dmg += dmg / on.length; }); burst(handW(h), 0.9, false); hurt(dmg); });
         R.relight = R.relight.filter((at) => { if (t >= at && R.lances.length < R.nLances) { lightLance(); return false; } return true; });
         // rescues: friends on a frozen player's gold roof
         R.cells.forEach((c) => { let k = 0; const by = [];
-          c.roof.forEach((at, id) => { const r = R.P.get(id); if (r && r.st === "in" && r.surf === c.roof) { k++; by.push(r); } else if (!r || r.surf !== c.roof) c.roof.delete(id); });
+          c.roof.forEach((at, id) => { const r = R.P.get(id); if (r && r.st === "in" && r.last === c.roof) { k++; by.push(r); } else if (!r || r.last !== c.roof) c.roof.delete(id); });
           c.thaw = k ? c.thaw + 250 * Math.min(k, 3) : Math.max(0, c.thaw - 125); if (c.thaw >= THAW_MS) thaw(c.q, by, false); });
         // wisps
         R.wisps = R.wisps.filter((w) => { if (t >= w.until) { tween(w.g, "sy", 1, 0.02, 300, "easeInQuad"); later(320, () => w.g.remove()); return false; } if (t >= w.next) { w.next = t + 500; stepWisp(w, t); } return true; });
