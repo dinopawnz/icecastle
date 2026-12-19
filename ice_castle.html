@@ -41,7 +41,7 @@
 (function () {
   "use strict";
   const BASE = "https://raw.githubusercontent.com/dinopawnz/icecastle/main/";
-  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"0a1dee","ic_base_d":"66b93b","ic_col":"776a77","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"e27e08","ic_f2":"b6f756","ic_f2_d":"87adce","ic_f3":"26974f","ic_f3_c":"fffc00","ic_f3_d":"5d99e6","ic_hall":"d379ad","ic_hall_d":"60b2e7","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"0450cb","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"7866e7","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_fight":"76ada3","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_revived":"b987b7","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_win":"91cce3","icr_ban_wisps":"4aa6bc","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"88c2eb","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"98c130","icr_lance":"603218","icr_mandala":"6f8858","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rose":"d441c8","icr_rules":"e303b9","icr_safe":"a163fb","icr_shadow":"50ef2d","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"e6052c","icr_spikes":"754776","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"83420c"};                    // per-file versions: only changed files carry one, so players keep the rest cached
+  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"a5e3c2","ic_base_d":"c6e8d4","ic_col":"bf1b1d","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"e27e08","ic_f2":"b6f756","ic_f2_d":"ae2583","ic_f3":"26974f","ic_f3_c":"fffc00","ic_f3_d":"5d99e6","ic_hall":"9fe4ca","ic_hall_d":"60b2e7","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"0450cb","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"7866e7","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_fight":"76ada3","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_revived":"b987b7","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_win":"91cce3","icr_ban_wisps":"4aa6bc","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"6e8ffe","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"98c130","icr_lance":"603218","icr_mandala":"6f8858","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rose":"d441c8","icr_rules":"e303b9","icr_safe":"a163fb","icr_shadow":"50ef2d","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"227dd8","icr_spikes":"754776","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"83420c"};                    // per-file versions: only changed files carry one, so players keep the rest cached
   const HOST_CODE = "4237";             // I-C-E-S on a phone keypad
   const AUTO_BUILD_MS = 0;              // e.g. 60000 = build by itself a minute after loading
   const FRONT = 118;                    // the arrival point is this far in front of the keep's centre
@@ -401,12 +401,17 @@
       // ---------------------------------------------------------------- the raid's song (as Gravity Well's FOLLOW music): when the raid starts, every
       // player in the game gets a personal speaker, "visible-to" them alone (nobody else even loads it), kept a few metres over their head wherever
       // they go - boarding, on a platform, gliding, frozen in a cell, or watching from the ground. A position probe 400 m wide finds everyone.
-      const SONG_FILE = "ic_raid_song.mp3", MUS = { on: true, pct: 100, tok: 0 };
+      const SONG_FILE = "ic_raid_song.mp3", SONG_VIDEO = "https://cdn.jsdelivr.net/gh/dinopawnz/icecastle@main/ic_raid_song.mp4", MUS = { on: true, pct: 100, tok: 0, mode: "video" };
       const musVol = () => String(Math.round(MUS.pct / 100 * 1000) / 1000);
       function musicOn() {
         musicOff(0); if (!R || !MUS.on) return;
-        const M = R.mus = { g: el("m-group", {}, R.G), ears: new Map(), t0: Math.round(now()), tok: ++MUS.tok };
-        R.pos.forEach((p, id) => earAt(M, id, p[0], p[1] + 3, p[2]));
+        const M = R.mus = { g: el("m-group", {}, R.G), ears: new Map(), t0: Math.round(now()), tok: ++MUS.tok, v: null };
+        if (MUS.mode === "video") {                    // AS GRAVITY WELL DOES IT (its standard mode): the song is the soundtrack of one tiny black video hidden high over
+          // the arena. Otherside plays a video's sound as media audio, not as a sound out in the world, so everybody hears it the same wherever they are -
+          // on a platform, flying, falling, frozen in a cell or watching from the hall. Served by jsDelivr, like Gravity Well's.
+          M.v = el("m-video", { src: SONG_VIDEO, x: 0, y: 70, z: 0, width: 0.05, height: 0.05, loop: "true", volume: musVol(), "start-time": M.t0 }, M.g); return;
+        }
+        R.pos.forEach((p, id) => earAt(M, id, p[0], p[1] + 3, p[2]));                   // FOLLOW mode (the backup): a personal speaker over each player's head
       }
       function watchAll() {                            // one wide probe for the whole raid: where everyone is (the speakers follow it; the instant start uses it)
         const pr = el("m-position-probe", { range: 400, interval: 500 }, R.G), RR = R;
@@ -417,6 +422,7 @@
         on(pr, "positionleave", (e) => { const d = e.detail || {}; if (R !== RR) return; R.pos.delete(d.connectionId); if (R.mus) earDrop(R.mus, d.connectionId); });
       }
       function earAt(M, id, x, y, z) {
+        if (M.v) return;
         const a = M.ears.get(id), r = (v) => Math.round(v * 100) / 100;
         if (!a) { const n = el("m-audio", { src: url(SONG_FILE), x: r(x), y: r(y), z: r(z), loop: "true", volume: musVol(), "start-time": M.t0, "visible-to": String(id) }, M.g); n._p = [x, y, z]; M.ears.set(id, n); return; }
         const o = a._p; if (Math.hypot(x - o[0], y - o[1], z - o[2]) > 4) { a.setAttribute("x", r(x)); a.setAttribute("y", r(y)); a.setAttribute("z", r(z)); a._p = [x, y, z]; }
@@ -425,13 +431,14 @@
       function musicOff(fadeMs) {                     // fade out (or cut at once with 0) and take every speaker away
         if (!R || !R.mus) return; const M = R.mus; R.mus = null;
         if (!fadeMs) { M.g.remove(); return; }
-        for (let i = 1; i <= 8; i++) later(fadeMs * i / 8, () => M.ears.forEach((a) => a.setAttribute("volume", String(Math.round(MUS.pct / 100 * (1 - i / 8) * 1000) / 1000))));
+        for (let i = 1; i <= 8; i++) later(fadeMs * i / 8, () => { const v = String(Math.round(MUS.pct / 100 * (1 - i / 8) * 1000) / 1000); M.ears.forEach((a) => a.setAttribute("volume", v)); if (M.v) M.v.setAttribute("volume", v); });
         later(fadeMs + 150, () => M.g.remove());
       }
       function musicCmd(b, c) {
         if (b === "on" || b === "off") { MUS.on = b === "on"; if (R && R.ph !== "folding" && R.ph !== "stopping") { if (MUS.on && !R.mus) musicOn(); if (!MUS.on) musicOff(1500); } return "RAID MUSIC " + (MUS.on ? "ON" : "OFF"); }
         if (b === "up" || b === "down" || b === "vol") { MUS.pct = clamp(b === "vol" ? (+c || 0) : MUS.pct + (b === "up" ? 10 : -10), 0, 150);
-          if (R && R.mus) R.mus.ears.forEach((a) => a.setAttribute("volume", musVol())); return "RAID MUSIC VOLUME " + MUS.pct + "%"; }
+          if (R && R.mus) { R.mus.ears.forEach((a) => a.setAttribute("volume", musVol())); if (R.mus.v) R.mus.v.setAttribute("volume", musVol()); } return "RAID MUSIC VOLUME " + MUS.pct + "%"; }
+        if (b === "video" || b === "follow") { MUS.mode = b; if (R && R.mus) musicOn(); return "RAID MUSIC MODE: " + (b === "video" ? "VIDEO (EVERYONE HEARS IT EVERYWHERE)" : "FOLLOW (A SPEAKER OVER EACH PLAYER)"); }
         return "RAID MUSIC: on / off / up / down / vol <0-150> - NOW " + (MUS.on ? "ON" : "OFF") + " AT " + MUS.pct + "%";
       }
 
@@ -647,11 +654,11 @@
         const C = shuffle(R.plats.filter((p) => !p.gone && !p.warn && !p.lance && !p.safe));
         const p = C.find((p) => lit.every((w) => Math.hypot(w[0] - p.hx, w[2] - p.hz) > 16)) || C[0]; if (!p) return;
         const g = el("m-group", { y: 0.02 }, p.gm), pl = el("m-group", { sx: p.hw, sz: p.hw }, g); model("icr_lance", {}, pl);
-        const sp = el("m-group", { y: 0.1, sy: 0.25 }, g); model("icr_spear", {}, sp);
+        const sp = el("m-group", { y: 0.1, sx: 0.35, sy: 0.35, sz: 0.35 }, g), spn = el("m-group", {}, sp); anim(spn, "ry", 0, 360, 9000); model("icr_spear", {}, spn);      // the Celestial Lance: a small glint that grows to full size as it charges, slowly turning
         const ar = el("m-group", { y: 7.5 }, g), arb = el("m-group", {}, ar); anim(arb, "y", 0, 1.6, 900, { pingPong: true, easing: "easeInOutSine" });     // a big gold arrow bobbing over it: GATHER HERE
         const ars = el("m-group", { sx: 1.6, sy: 1.6, sz: 1.6 }, arb); anim(ars, "ry", 0, 360, 6000); model("icr_arrow", {}, ars);
         const pips = []; for (let j = 0; j < 6; j++) { const [x, z] = polar(j * 60 + 30, 1.5), pg = el("m-group", { x, y: 0.1, z, sy: 0.05 }, g); model("icr_pip", {}, pg); pips.push(pg); }
-        p.lance = { g, sp, pips, lit: 0, charge: 0, shown: 0.25, by: new Map() }; R.lances.push(p);
+        p.lance = { g, sp, pips, lit: 0, charge: 0, shown: 0.35, by: new Map() }; R.lances.push(p);
       }
       function unLance(p, broken) { if (!p.lance) return; p.lance.g.remove(); p.lance = null; R.lances = R.lances.filter((x) => x !== p); R.relight.push(now() + (broken ? RELIGHT_MS + 1500 : RELIGHT_MS)); }
       function fire(p) {
@@ -883,7 +890,7 @@
           p.on.forEach((at, id) => { const q = R.P.get(id); if (q && q.st === "in" && q.last === p.on) { k++; L.by.set(id, t); } });       // gold: you count until you land somewhere else
           L.by.forEach((at, id) => { if (t - at > 3000) L.by.delete(id); });
           L.charge = clamp(L.charge + (k ? 0.25 / CHARGE_S * (1 + 0.6 * (Math.min(k, 4) - 1)) : -0.25 / (CHARGE_S * 1.5)), 0, 1);
-          const show = 0.25 + 0.75 * L.charge; if (Math.abs(show - L.shown) > 0.12 || (L.charge === 0 && L.shown > 0.25)) { tween(L.sp, "sy", L.shown, show, 500, "linear"); L.shown = show; }      // (fewer, longer steps: same look, a third of the network traffic)
+          const show = 0.35 + 0.65 * L.charge; if (Math.abs(show - L.shown) > 0.12 || (L.charge === 0 && L.shown > 0.35)) { ["sx", "sy", "sz"].forEach((a) => tween(L.sp, a, L.shown, show, 500, "easeOutQuad")); L.shown = show; }      // (fewer, longer steps: same look, a third of the network traffic)
           const lit = Math.floor(L.charge * 6 + 1e-6); if (lit !== L.lit) { L.pips.forEach((pg, j) => { const want = j < lit ? 1 : 0.05, was = j < L.lit ? 1 : 0.05; if (want !== was) tween(pg, "sy", was, want, 200, want > 0.5 ? "easeOutBack" : "easeInQuad"); }); if (lit > L.lit) sfx("df_pop.mp3", 0.25); L.lit = lit; }
           if (L.charge >= 1) fire(p); });
         R.hands.forEach((h) => { if (!h.vuln || t > h.vuln || t < h.tickAt) return; h.tickAt = t + 500; const on = [];
@@ -907,7 +914,8 @@
         // who is still up
         let alive = 0, dead = 0; R.P.forEach((q) => { if (q.st === "in") alive++; else if (q.st === "dead") dead++; }); R.alive = alive; R.dead = dead;
         if (alive && dead && alive <= Math.max(1, Math.round((alive + dead) * 0.15)) && !R.beacon && t - R.lastChance > 45000) { R.lastChance = t; lightBeacon(true); }
-        if (!alive && R.n) { R.wipe = R.wipe || t + 2500; if (t >= R.wipe) finish("lost"); } else R.wipe = 0;
+        if (!alive && dead) { R.wipe = R.wipe || t + 2500; if (t >= R.wipe) finish("lost"); } else R.wipe = 0;          // everyone still in the raid is frozen (counted at the start or joined later)
+        if (!alive && !dead) { R.empty = R.empty || t + 60000; if (t >= R.empty) finish("lost"); } else R.empty = 0;     // nobody left in the raid at all for a minute: it ends
       }
       function drop(id) { if (!R) return; if (R.mus) earDrop(R.mus, id); const q = R.P.get(id); if (!q) return; dropCell(q); R.P.delete(id); }
 
