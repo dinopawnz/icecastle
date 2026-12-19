@@ -393,7 +393,9 @@
         else r = r > 0.5 ? 1 - (r - 0.5 - dr / 2) * 2 / (1 - dr * 2) : (r - dr / 2) * 2 / (1 - dr * 2);
         return M.a + (M.b - M.a) * ease(r);
       }
-      const val = (p, k, t) => { if (p.mot && p.mot[k]) return (k === "oy" ? p.oy : 0) + loopAt(p.mot[k], t); const L = p.leg; if (!L || L.k !== k) return p[k]; return L.from + (L.to - L.from) * ease(clamp((t - L.t0) / L.dur, 0, 1)); };
+      const val = (p, k, t) => {
+        if (p.mot) { if (k === "oy") return p.oy + loopAt(p.mot.oy, t); const d = loopAt(p.mot.sx, t), a = p.sw * Math.PI / 180; return k === "ox" ? d * Math.cos(a) : -d * Math.sin(a); }
+        const L = p.leg; if (!L || L.k !== k) return p[k]; return L.from + (L.to - L.from) * ease(clamp((t - L.t0) / L.dur, 0, 1)); };
       function ppos(p, t, lx, lz) {
         const ox = val(p, "ox", t) + (lx || 0), oz = val(p, "oz", t) + (lz || 0), c = Math.cos(p.a * Math.PI / 180), s = Math.sin(p.a * Math.PI / 180);
         return [p.hx + ox * c + oz * s, val(p, "oy", t), p.hz - ox * s + oz * c];
@@ -547,7 +549,8 @@
         RINGS.forEach((RG, ri) => { for (let j = 0; j < RG.n; j++) {
           const a = RG.a0 + j * 360 / RG.n, [hx, hz] = polar(a, RG.r), y0 = BOARD_Y;
           const p = { i: R.plats.length, ring: ri, kind: RG.kind, hw: HW[RG.kind], a, hx, hz, ox: 0, oy: y0, oz: 0, RG, leg: null, pause: t + rand(6000, 12000), gone: false, back: 0, warn: null, safe: null, lance: null, on: new Map() };
-          p.g = el("m-group", { x: hx, z: hz, ry: a }, R.G); p.gx = el("m-group", {}, p.g); p.gz = el("m-group", {}, p.gx); p.gy = el("m-group", {}, p.gz);
+          p.g = el("m-group", { x: hx, z: hz, ry: a }, R.G); p.sw = rand(0, 360); const gr = el("m-group", { ry: r3(p.sw) }, p.g); p.gx = el("m-group", {}, gr); p.gz = el("m-group", { ry: r3(-p.sw) }, p.gx); p.gy = el("m-group", {}, p.gz);
+          // (gr turns to the sway's direction, gx sways along it, gz turns back so the platform itself never turns)
           p.gm = el("m-group", { y: y0 }, p.gy);                  // (as Gravity Well's islands: a group per direction, each with ONE loop made once)
           dress(p, t + 3000 + ri * 900 + j * 40); p.pause = 1e15; R.plats.push(p); } });
         // download everything that appears later now, so it is instant when it does
@@ -562,10 +565,7 @@
       function dress(p, appearAt) {
         // FRAME RATE: a platform that shattered keeps its look (tucked away far below) and gets it back when it re-forms, instead of a new model
         // each time; after 6 comebacks the look is replaced so its grow/shatter animations can't pile up
-        let vis = p.oldVis && p.oldVis.parentNode && (p.visUses || 0) < 6 ? p.oldVis : null;
-        if (vis) { vis.setAttribute("y", "0"); p.visUses = (p.visUses || 0) + 1; }
-        else { if (p.oldVis && p.oldVis.parentNode) p.oldVis.remove(); vis = el("m-group", { sy: 0.03 }, p.gm); model("icr_plat_" + p.kind, {}, vis); p.visUses = 0; }
-        p.vis = vis; p.oldVis = null;
+        const vis = el("m-group", { sy: 0.03 }, p.gm); p.vis = vis; model("icr_plat_" + p.kind, {}, vis);
         const grow = () => { if (vis.parentNode) tween(vis, "sy", 0.03, 1, 600, "easeOutBack"); };
         if (appearAt && appearAt > now()) later(appearAt - now(), grow); else grow();
         p.pad = PAD({ y: -0.03, width: p.hw * 1.9, height: 0.4, depth: p.hw * 1.9 }, p.gm, PAD_MS);      // (its top is 17 cm up: you stand just over the warning sigil, never on it)
@@ -772,8 +772,8 @@
           el("m-attr-anim", { attr, start: r3(a), end: r3(b), duration: mot[k].D, loop: "true", "ping-pong": "true", easing: "easeInOutSine", "start-time": t0 }, g); };
         let yb = rand(RG.ylo, RG.yhi); if (Math.abs(yb - p.oy) < 2.5) yb = p.oy > (RG.ylo + RG.yhi) / 2 ? RG.ylo + R0() * 1.5 : RG.yhi - R0() * 1.5;
         axis("oy", p.gy, "y", 0, yb - p.oy, rand(0.8, 1.4));           // up and down, from where it rose to
-        axis("ox", p.gx, "x", 0, rand(-RG.wt, RG.wt), rand(0.35, 0.6));   // sideways
-        axis("oz", p.gz, "z", 0, rand(-RG.wr, RG.wr), rand(0.35, 0.6));   // in and out
+        { const c = Math.abs(Math.cos(p.sw * Math.PI / 180)), sn = Math.abs(Math.sin(p.sw * Math.PI / 180)), A = Math.min(c > 0.01 ? RG.wt / c : 1e9, sn > 0.01 ? RG.wr / sn : 1e9);
+          axis("sx", p.gx, "x", 0, (R0() < 0.5 ? -1 : 1) * rand(0.5, 0.95) * A, rand(0.4, 0.65)); }        // ONE sideways sway, in its own direction (2 loops per platform, not 3)
         p.mot = mot; p.leg = null;
       }
       function rise(t) {
@@ -785,26 +785,19 @@
       function mark(p, at, kind) {                  // "warn": this platform is about to be hit (invisible - her attack itself is the warning)
         if (p.gone || p[kind]) return; p[kind] = { m: null, at };                    // no coloured tile: the warning is her fist / the icicle above it...
         if (kind !== "warn") return;                                                 // ...and its SHADOW: a dark patch with a glowing rim grows on the platform until the blow lands
-        // the spinning frost sigil, as before (just UNDER the platform's pad, so it can't turn or drag anyone standing on it).
-        // FRAME RATE: each platform keeps ONE sigil and reuses it - shown for a warning, tucked away far below after - instead of making and
-        // deleting one for every blow (Otherside may not fully let go of what is deleted). After 8 uses it is replaced, so its growth animations
-        // can't pile up either.
-        const ms = Math.max(400, at - now()); let S = p.sig;
-        if (!S || S.uses >= 8 || !S.g.parentNode) { if (S && S.g.parentNode) S.g.remove(); const g = el("m-group", { y: -400, sx: p.hw * 0.3, sy: 1, sz: p.hw * 0.3 }, p.gm), sp = el("m-group", {}, g);
-          S = p.sig = { g, a: anim(sp, "ry", 0, 360, 2400), uses: 0 }; model("icr_shadow", {}, sp); }
-        S.uses++; if (S.a && S.a.removeAttribute) S.a.removeAttribute("pause-time"); S.g.setAttribute("y", "0.12");
-        tween(S.g, "sx", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); tween(S.g, "sz", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); p[kind].m = S;
-        const use = S.uses; later(ms + 4000, () => { if (p.sig === S && S.uses === use) hideSig(S); });
+        const ms = Math.max(400, at - now()), g = el("m-group", { y: 0.12, sx: p.hw * 0.3, sy: 1, sz: p.hw * 0.3 }, p.gm), sp = el("m-group", {}, g);
+        anim(sp, "ry", 0, 360, 2400); model("icr_shadow", {}, sp);      // the spinning frost sigil, as before - now just UNDER the platform's pad, so it can't turn or drag anyone standing on it                               // a frost sigil that spins and spreads until the blow lands
+        tween(g, "sx", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); tween(g, "sz", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); p[kind].m = g;
+        later(ms + 4000, () => { if (g.parentNode) g.remove(); });
       }
-      function hideSig(S) { if (!S.g.parentNode) return; S.g.setAttribute("y", "-400"); if (S.a && S.a.setAttribute) S.a.setAttribute("pause-time", String(Math.round(now()))); }
-      function unmark(p, kind) { if (p[kind]) { if (p[kind].m) { if (p[kind].m.g) hideSig(p[kind].m); else p[kind].m.remove(); } p[kind] = null; } }
+      function unmark(p, kind) { if (p[kind]) { if (p[kind].m) p[kind].m.remove(); p[kind] = null; } }
       function shatter(p, backMs, hit) {
         if (p.gone) return;
         if (hit && R.ph === "fight") { const t = now(), c = ppos(p, t);           // whoever is still on it when her blow lands is frozen right there, in mid-air
           p.on.forEach((at, id) => { const q = R.P.get(id); if (q && q.st === "in" && q.surf === p.on && t > q.grace) { const lx = q.plat === p.i ? q.lx : 0, lz = q.plat === p.i ? q.lz : 0, w = ppos(p, t, lx, lz); freezeAt(q, w[0], w[1] + 0.06, w[2]); } }); } p.gone = true; p.back = now() + (backMs || D().regen * 1000); unmark(p, "warn"); unmark(p, "safe");
         if (p.lance) unLance(p, true);
         if (p.cells) { p.cells.forEach((c) => { R.cells.delete(c); c.g.remove(); c.q.cell = null; }); p.cells.clear(); }          // the frozen fall with it; their cell re-forms where they land
-        const v = p.vis; tween(v, "sy", 1, 0.02, 380, "easeInQuad"); later(420, () => { if (p.vis !== v) { v.setAttribute("y", "-400"); p.oldVis = v; } }); p.pad.remove(); p.pad = null; p.vis = null; p.on.clear();
+        const v = p.vis; tween(v, "sy", 1, 0.02, 380, "easeInQuad"); later(420, () => v.remove()); p.pad.remove(); p.pad = null; p.vis = null; p.on.clear();
         R.P.forEach((q) => { if (q.plat === p.i) q.plat = -1; });
       }
       function regen(p) { p.gone = false; dress(p, 0); p.pause = now() + 1200; }
