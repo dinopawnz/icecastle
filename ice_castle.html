@@ -511,6 +511,9 @@
         // y animated, it stayed up in the sky after the raid). At the end the crown goes back where it was and this group is thrown away.
         R.cpar = CROWN.parentNode; R.cnext = CROWN.nextSibling; R.cw = el("m-group", { y: CROWN_UP }, R.cpar); R.cw.appendChild(CROWN);
         R.ca = el("m-attr-anim", { attr: "y", start: 0, end: CROWN_UP, duration: 12000, loop: "false", easing: "easeInOutCubic", "start-time": Math.round(t) }, R.cw);
+        // FRAME RATE: once the roof and walls have lifted out of the way, nobody needs them up there - they leave the scene (about 125,000
+        // triangles less for every player during the raid) and come back just before they lower again at the end
+        { const cw = R.cw; later(13000, () => { if (R && R.cw === cw && cw.parentNode && R.ph !== "folding" && R.ph !== "stopping") cw.remove(); }); }
         const A = R.arena = el("m-group", { sx: 0.22, sz: 0.22 }, R.G); model("icr_arena", {}, A); model("icr_mandala", { y: 0.035, sx: 36, sy: 1, sz: 36 }, A);          // round her feet, a 72 m stained-glass rose
         tween(A, "sx", 0.22, 1, 7000, "easeOutCubic"); tween(A, "sz", 0.22, 1, 7000, "easeOutCubic");
         const W = el("m-group", { sy: 0.02 }, R.G); model("icr_wall", {}, W); later(2500, () => tween(W, "sy", 0.02, 1, 6000, "easeOutCubic"));
@@ -584,7 +587,7 @@
         tween(R.arena, "sx", 1, 0.22, ms * 0.7, "easeInOutCubic"); tween(R.arena, "sz", 1, 0.22, ms * 0.7, "easeInOutCubic");
         later(900, () => { R && R.plats.forEach((p) => p.g.remove()); });
         { const cw = R.cw, old = R.ca, par = R.cpar, nx = R.cnext;              // down again: the new animation goes on before the old one comes off
-          if (cw) { cw.setAttribute("y", "0"); el("m-attr-anim", { attr: "y", start: CROWN_UP, end: 0, duration: ms, loop: "false", easing: "easeInOutCubic", "start-time": Math.round(now()) }, cw); if (old) old.remove();
+          if (cw) { if (!cw.parentNode) par.appendChild(cw); cw.setAttribute("y", "0"); el("m-attr-anim", { attr: "y", start: CROWN_UP, end: 0, duration: ms, loop: "false", easing: "easeInOutCubic", "start-time": Math.round(now()) }, cw); if (old) old.remove();
             later(ms + 150, () => { if (nx && nx.parentNode === par) par.insertBefore(CROWN, nx); else par.appendChild(CROWN); CROWN.setAttribute("y", "0"); cw.remove(); }); } }
         later(ms + 200, () => { hid.forEach(([m, par]) => { if (!m.parentNode) par.appendChild(m); }); later(400, () => G.remove()); R = null; });
       }
