@@ -393,9 +393,7 @@
         else r = r > 0.5 ? 1 - (r - 0.5 - dr / 2) * 2 / (1 - dr * 2) : (r - dr / 2) * 2 / (1 - dr * 2);
         return M.a + (M.b - M.a) * ease(r);
       }
-      const val = (p, k, t) => {
-        if (p.mot) { if (k === "oy") return p.oy + loopAt(p.mot.oy, t); const d = loopAt(p.mot.sx, t), a = p.sw * Math.PI / 180; return k === "ox" ? d * Math.cos(a) : -d * Math.sin(a); }
-        const L = p.leg; if (!L || L.k !== k) return p[k]; return L.from + (L.to - L.from) * ease(clamp((t - L.t0) / L.dur, 0, 1)); };
+      const val = (p, k, t) => { if (p.mot && p.mot[k]) return (k === "oy" ? p.oy : 0) + loopAt(p.mot[k], t); const L = p.leg; if (!L || L.k !== k) return p[k]; return L.from + (L.to - L.from) * ease(clamp((t - L.t0) / L.dur, 0, 1)); };
       function ppos(p, t, lx, lz) {
         const ox = val(p, "ox", t) + (lx || 0), oz = val(p, "oz", t) + (lz || 0), c = Math.cos(p.a * Math.PI / 180), s = Math.sin(p.a * Math.PI / 180);
         return [p.hx + ox * c + oz * s, val(p, "oy", t), p.hz - ox * s + oz * c];
@@ -511,9 +509,6 @@
         // y animated, it stayed up in the sky after the raid). At the end the crown goes back where it was and this group is thrown away.
         R.cpar = CROWN.parentNode; R.cnext = CROWN.nextSibling; R.cw = el("m-group", { y: CROWN_UP }, R.cpar); R.cw.appendChild(CROWN);
         R.ca = el("m-attr-anim", { attr: "y", start: 0, end: CROWN_UP, duration: 12000, loop: "false", easing: "easeInOutCubic", "start-time": Math.round(t) }, R.cw);
-        // FRAME RATE: once the roof and walls have lifted out of the way, nobody needs them up there - they leave the scene (about 125,000
-        // triangles less for every player during the raid) and come back just before they lower again at the end
-        { const cw = R.cw; later(13000, () => { if (R && R.cw === cw && cw.parentNode && R.ph !== "folding" && R.ph !== "stopping") cw.remove(); }); }
         const A = R.arena = el("m-group", { sx: 0.22, sz: 0.22 }, R.G); model("icr_arena", {}, A); model("icr_mandala", { y: 0.035, sx: 36, sy: 1, sz: 36 }, A);          // round her feet, a 72 m stained-glass rose
         tween(A, "sx", 0.22, 1, 7000, "easeOutCubic"); tween(A, "sz", 0.22, 1, 7000, "easeOutCubic");
         const W = el("m-group", { sy: 0.02 }, R.G); model("icr_wall", {}, W); later(2500, () => tween(W, "sy", 0.02, 1, 6000, "easeOutCubic"));
@@ -552,8 +547,7 @@
         RINGS.forEach((RG, ri) => { for (let j = 0; j < RG.n; j++) {
           const a = RG.a0 + j * 360 / RG.n, [hx, hz] = polar(a, RG.r), y0 = BOARD_Y;
           const p = { i: R.plats.length, ring: ri, kind: RG.kind, hw: HW[RG.kind], a, hx, hz, ox: 0, oy: y0, oz: 0, RG, leg: null, pause: t + rand(6000, 12000), gone: false, back: 0, warn: null, safe: null, lance: null, on: new Map() };
-          p.g = el("m-group", { x: hx, z: hz, ry: a }, R.G); p.sw = rand(0, 360); const gr = el("m-group", { ry: r3(p.sw) }, p.g); p.gx = el("m-group", {}, gr); p.gz = el("m-group", { ry: r3(-p.sw) }, p.gx); p.gy = el("m-group", {}, p.gz);
-          // (gr turns to the sway's direction, gx sways along it, gz turns back so the platform itself never turns)
+          p.g = el("m-group", { x: hx, z: hz, ry: a }, R.G); p.gx = el("m-group", {}, p.g); p.gz = el("m-group", {}, p.gx); p.gy = el("m-group", {}, p.gz);
           p.gm = el("m-group", { y: y0 }, p.gy);                  // (as Gravity Well's islands: a group per direction, each with ONE loop made once)
           dress(p, t + 3000 + ri * 900 + j * 40); p.pause = 1e15; R.plats.push(p); } });
         // download everything that appears later now, so it is instant when it does
@@ -587,7 +581,7 @@
         tween(R.arena, "sx", 1, 0.22, ms * 0.7, "easeInOutCubic"); tween(R.arena, "sz", 1, 0.22, ms * 0.7, "easeInOutCubic");
         later(900, () => { R && R.plats.forEach((p) => p.g.remove()); });
         { const cw = R.cw, old = R.ca, par = R.cpar, nx = R.cnext;              // down again: the new animation goes on before the old one comes off
-          if (cw) { if (!cw.parentNode) par.appendChild(cw); cw.setAttribute("y", "0"); el("m-attr-anim", { attr: "y", start: CROWN_UP, end: 0, duration: ms, loop: "false", easing: "easeInOutCubic", "start-time": Math.round(now()) }, cw); if (old) old.remove();
+          if (cw) { cw.setAttribute("y", "0"); el("m-attr-anim", { attr: "y", start: CROWN_UP, end: 0, duration: ms, loop: "false", easing: "easeInOutCubic", "start-time": Math.round(now()) }, cw); if (old) old.remove();
             later(ms + 150, () => { if (nx && nx.parentNode === par) par.insertBefore(CROWN, nx); else par.appendChild(CROWN); CROWN.setAttribute("y", "0"); cw.remove(); }); } }
         later(ms + 200, () => { hid.forEach(([m, par]) => { if (!m.parentNode) par.appendChild(m); }); later(400, () => G.remove()); R = null; });
       }
@@ -775,8 +769,8 @@
           el("m-attr-anim", { attr, start: r3(a), end: r3(b), duration: mot[k].D, loop: "true", "ping-pong": "true", easing: "easeInOutSine", "start-time": t0 }, g); };
         let yb = rand(RG.ylo, RG.yhi); if (Math.abs(yb - p.oy) < 2.5) yb = p.oy > (RG.ylo + RG.yhi) / 2 ? RG.ylo + R0() * 1.5 : RG.yhi - R0() * 1.5;
         axis("oy", p.gy, "y", 0, yb - p.oy, rand(0.8, 1.4));           // up and down, from where it rose to
-        { const c = Math.abs(Math.cos(p.sw * Math.PI / 180)), sn = Math.abs(Math.sin(p.sw * Math.PI / 180)), A = Math.min(c > 0.01 ? RG.wt / c : 1e9, sn > 0.01 ? RG.wr / sn : 1e9);
-          axis("sx", p.gx, "x", 0, (R0() < 0.5 ? -1 : 1) * rand(0.5, 0.95) * A, rand(0.4, 0.65)); }        // ONE sideways sway, in its own direction (2 loops per platform, not 3)
+        axis("ox", p.gx, "x", 0, rand(-RG.wt, RG.wt), rand(0.35, 0.6));   // sideways
+        axis("oz", p.gz, "z", 0, rand(-RG.wr, RG.wr), rand(0.35, 0.6));   // in and out
         p.mot = mot; p.leg = null;
       }
       function rise(t) {
