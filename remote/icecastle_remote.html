@@ -519,6 +519,8 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
       ui.rGo = R.btn(g, "SPIKES IN 10 s", "end boarding early - the floor turns to spikes in 10 s", () => R.say("raid go"), { cls: "b-sky big1" });
       ui.rNow = R.btn(g, "START NOW", "no boarding - the arena opens and the fight starts in 10 s; anyone left on the floor is lifted to a platform", () => R.say("raid now " + (ui.rdiff || "normal")), { cls: "b-go big1" });
       ui.rMore = R.btn(g, "+15 s BOARDING", "more time to read the rules and get on", () => R.say("raid more"), { cls: "b-sky" });
+      ui.rClose = R.btn(g, "CLOSE THE ARENA", "after the raid: 10 s for everyone to walk to the middle, then it folds back into the castle", () => R.say("raid close"),
+        { cls: "b-go big1", confirm: "Close the arena? Everyone gets 10 seconds to walk to the middle, then it folds back into the Great Hall." });
       R.btn(g, "STOP THE RAID", "the arena folds, the crown comes back down", () => R.say("raid stop"), { cls: "b-stop big1", confirm: "Stop the raid now? Nobody wins and the arena folds back into the castle." });
       ui.rDiff = R.choices(p, "Difficulty (change it any time)", [["easy", "EASY", "slow attacks, long warnings, no storm"], ["normal", "NORMAL", "standard"], ["hard", "HARD", "faster, more platforms hit"], ["brutal", "BRUTAL", "relentless, 2 shatter storms"]], (v) => R.say("raid " + v));
       R.h3(p, "Make it easier or harder right now");
@@ -617,7 +619,7 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
       setText(ui.chimeB.lab, G.chime ? "ARRIVAL CHIME: ON" : "ARRIVAL CHIME: OFF"); setText(ui.chimeB.sub, G.chime ? "a chime when the lift arrives" : "silent"); R.lit(ui.chimeB, !!G.chime);
       ui.floor.set(G.built && !G.liftMoving ? G.liftFloor : undefined);
       setText(ui.liftNote, !G.built ? "The lift arrives with the castle." : G.liftMoving ? "The lift is moving." : "The lift is waiting at floor " + (G.liftFloor || 1) + ". It does not move until you send it.");
-      { const Q = G.raid || { ph: "idle" }, on = Q.ph === "fight", RP = { idle: ["NO RAID", "idle"], board: ["BOARDING", "count"], fight: ["FIGHT", "play"], won: ["RAID WON", "up"], lost: ["RAID LOST", "bad"], folding: ["CLOSING", "count"], stopping: ["CLOSING", "count"] }[Q.ph] || [String(Q.ph).toUpperCase(), ""];
+      { const Q = G.raid || { ph: "idle" }, on = Q.ph === "fight", RP = { idle: ["NO RAID", "idle"], board: ["BOARDING", "count"], fight: ["FIGHT", "play"], won: ["RAID WON", "up"], lost: ["RAID LOST", "bad"], folding: ["CLOSING", "count"], closing: ["CLOSING IN 10 s", "count"], stopping: ["CLOSING", "count"] }[Q.ph] || [String(Q.ph).toUpperCase(), ""];
         ui.rdiff = Q.diff || "normal"; ui.rpaused = !!Q.paused; ui.rsfx = Q.sfx !== false; ui.rrules = !!Q.rules;
         setText(ui.rChip, RP[0]); ui.rChip.className = "chip " + RP[1];
         setText(ui.rBig, Q.ph === "board" ? Q.board + " s" : Q.hpMax ? Math.round(100 * Q.hp / Q.hpMax) + "%" : "-");
@@ -632,14 +634,14 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
           const key = E.length ? E[E.length - 1].n + ":" + E.length : "";
           if (key !== ui.cKey) { ui.cKey = key; ui.cFeed.textContent = "";
             E.slice().reverse().forEach((e) => ui.cFeed.append(h("p", { class: e.p >= 2 ? (GOLD[e.k] ? "gd" : "hi") : GOLD[e.k] ? "gd" : "" }, h("span", { class: "tt", text: clock(e.s * 1000) }), h("b", { text: e.h }), e.m))); } }
-        R.lit(ui.rStart, Q.ph === "idle" || Q.ph === "won" || Q.ph === "lost"); R.lit(ui.rGo, Q.ph === "board"); R.lit(ui.rNow, Q.ph === "idle" || Q.ph === "won" || Q.ph === "lost" || Q.ph === "board"); R.lit(ui.rMore, Q.ph === "board"); R.lit(ui.rRules, ui.rrules); ui.rDiff.set(ui.rdiff); ui.rAtk.set(undefined);
+        R.lit(ui.rStart, Q.ph === "idle"); R.lit(ui.rClose, Q.ph === "won" || Q.ph === "lost"); R.lit(ui.rGo, Q.ph === "board"); R.lit(ui.rNow, Q.ph === "idle" || Q.ph === "board"); R.lit(ui.rMore, Q.ph === "board"); R.lit(ui.rRules, ui.rrules); ui.rDiff.set(ui.rdiff); ui.rAtk.set(undefined);
         setText(ui.rPause.lab, Q.paused ? "RESUME HER ATTACKS" : "PAUSE HER ATTACKS"); setText(ui.rPause.sub, Q.paused ? "she is holding back" : "the platforms keep moving"); R.lit(ui.rPause, !!Q.paused);
         setText(ui.rSfx.lab, ui.rsfx ? "RAID SOUNDS: ON" : "RAID SOUNDS: OFF"); R.lit(ui.rSfx, ui.rsfx);
         ui.rmus = Q.music !== false; setText(ui.rMus.lab, ui.rmus ? "RAID MUSIC: ON" : "RAID MUSIC: OFF"); R.lit(ui.rMus, ui.rmus);
         setText(ui.rMus.sub, "Carol of the Bells at " + (Q.mvol === undefined ? 100 : Q.mvol) + "%" + (Q.ears ? " - playing for " + Q.ears + " players" : " - starts with the raid"));
         ui.rTop.render(Q.top || [], (x) => x[0], () => { const r = { el: h("tr"), c: [0, 1, 2, 3, 4].map(() => h("td", { class: "num" })) }; r.c.forEach((c) => r.el.append(c)); return r; },
           (r, x) => { const ci = (Q.crowns || []).indexOf(x[0]); setText(r.c[0], (ci >= 0 ? ["1st ", "2nd ", "3rd "][ci] + "\u{1F451} " : "") + "#" + x[0]); setText(r.c[1], x[1]); setText(r.c[2], x[2] || ""); setText(r.c[3], x[3] ? "FROZEN" : "up"); setText(r.c[4], x[4] || ""); });
-        setText(ui.rRes, Q.ph === "won" ? "The Empress fell in " + clock((Q.took || 0) * 1000) + " by " + Q.n + " raiders." : Q.ph === "lost" ? "She froze all " + Q.n + " raiders after " + clock((Q.took || 0) * 1000) + "." : ""); }
+        setText(ui.rRes, (Q.ph === "won" ? "The Empress fell in " + clock((Q.took || 0) * 1000) + " by " + Q.n + " raiders." : Q.ph === "lost" ? "She froze all " + Q.n + " raiders after " + clock((Q.took || 0) * 1000) + "." : "") + (Q.ph === "won" || Q.ph === "lost" ? " The arena stays open until you press CLOSE THE ARENA." : "")); }
       setText(ui.sealB.lab, G.seal ? "CAGE: SHUT" : "CAGE: OPEN"); setText(ui.sealB.sub, G.seal ? "doors, lift shaft and stair are frozen shut - press to melt" : "press to shut everyone inside the Great Hall"); R.lit(ui.sealB, !!G.seal);
       setText(ui.skyB.lab, G.sky ? "NIGHT SKY: ON" : "NIGHT SKY: OFF"); setText(ui.skyB.sub, G.sky ? "the castle's own night + auroras" : "using the world's sky"); R.lit(ui.skyB, !!G.sky);
       setText(ui.snowB.lab, G.snow ? "SNOWFALL: ON" : "SNOWFALL: OFF"); setText(ui.snowB.sub, G.snow ? "heavy - over the triangle mark" : "off keeps the castle under 1,000,000"); R.lit(ui.snowB, !!G.snow);

@@ -483,7 +483,7 @@
 
       // ---------------------------------------------------------------- build: the castle opens into the arena
       function start(diff) {
-        if (R) return "THE RAID IS ALREADY " + (R.ph === "board" ? "BOARDING" : "RUNNING");
+        if (R) return R.ph === "won" || R.ph === "lost" ? "CLOSE THE ARENA FIRST (raid close)" : "THE RAID IS ALREADY " + (R.ph === "board" ? "BOARDING" : "RUNNING");
         if (diff && DIFFS[diff]) DIFF = diff;
         rules(false);
         const t = now(); LAST = null;
@@ -600,7 +600,7 @@
         if (!R || R.ph !== "fight") return;
         const t = now(), best = topThree(), ord = ["1st", "2nd", "3rd"];
         const podium = best.length ? " TOP 3 (crowns over their heads): " + best.map((q, i) => ord[i] + " #" + q.id + " (" + Math.round(q.dmg * 10) / 10 + " lances, " + (q.rescues + q.revs) + " freed)").join(" - ") : "";
-        call(result, result === "won" ? "VICTORY!" : "SHE WINS", (result === "won" ? "The Crystal Empress has fallen after " + clock(t - (R.fightAt || t)) + "!" : "Every raider is frozen after " + clock(t - (R.fightAt || t)) + ".") + podium, 5, 60000);
+        call(result, result === "won" ? "VICTORY!" : "SHE WINS", (result === "won" ? "The Crystal Empress has fallen after " + clock(t - (R.fightAt || t)) + "!" : "Every raider is frozen after " + clock(t - (R.fightAt || t)) + ".") + podium + " The arena stays open - press CLOSE THE ARENA when everyone is ready.", 5, 3600000);
         LAST = Object.assign(snapshot(), { crowns: best.map((q) => q.id), ph: result, took: Math.round((t - (R.fightAt || t)) / 1000) }); R.ph = result;
         clearWisps(); if (R.beacon) { R.beacon.g.remove(); R.beacon = null; }
         R.P.forEach((q) => { if (q.st === "dead") thaw(q, null, true); });
@@ -612,9 +612,8 @@
         if (R.spikes) tween(R.spikes, "sy", 1, 0.02, 1500, "easeInQuad");
         R.armed = false; banner(result === "won" ? "win" : "lost");
         hostMsg(result === "won" ? "RAID WON - THE CRYSTAL EMPRESS IS SHATTERED" : "RAID LOST - THE EMPRESS HAS FROZEN EVERYONE");
-        crowns(best);                                     // (with crowns up, the arena stays open a little longer so everyone sees who they are)
-        later(best.length ? 12000 : 6000, () => { if (R && R.ph === result) banner("fold"); });
-        later(best.length ? 15000 : 9000, () => { if (R && R.ph === result) cleanup(false); });
+        crowns(best);
+        // the arena stays open until the host closes it (raid close): then everyone gets 10 s to walk to the middle before it folds
       }
 
       // ---------------------------------------------------------------- the banners (four round the rim, each with her life bar)
@@ -1061,6 +1060,10 @@
         if (a === "sound") { SFX = b !== "off"; return "RAID SOUNDS " + (SFX ? "ON" : "OFF"); }
         if (a === "rules") return R ? "THE RULES ARE ON THE ARENA'S RIM" : rules(b ? b !== "off" : !RULES);
         if (!R) return "NO RAID IS RUNNING - SEND raid start";
+        if (a === "close") {                             // after a win or a loss: 10 s warning, then the arena folds and the castle comes back
+          if (R.ph !== "won" && R.ph !== "lost") return R.ph === "fight" || R.ph === "board" ? "THE RAID IS STILL ON - USE raid stop TO END IT" : "ALREADY CLOSING";
+          R.ph = "closing"; R.banUntil = 0; banner("fold"); call("fold", "THE ARENA FOLDS IN 10 s", "Tell everyone to walk to the middle of the arena now - it folds back into the Great Hall.", 5, 10000, now() + 10000);
+          later(10000, () => { if (R && R.ph === "closing") cleanup(false); }); return "THE ARENA FOLDS IN 10 s - EVERYONE TO THE MIDDLE"; }
         if (a === "stop") { if (R.ph === "folding") return "ALREADY FOLDING"; const ph = R.ph; R.ph = "stopping"; clearWisps(); R.P.forEach((q) => dropCell(q)); cleanup(true); return "RAID STOPPED - THE CASTLE CLOSES" + (ph === "fight" ? " (NOBODY WINS)" : ""); }
         if (a === "go") { if (R.ph !== "board") return "THE FIGHT IS ALREADY ON"; R.boardEnd = Math.min(R.boardEnd, now() + ARM_MS); return "SPIKES IN 10 s - THE FIGHT STARTS"; }
         if (a === "more") { if (R.ph !== "board" || R.spikes) return "TOO LATE - THE PLATFORMS ARE ALREADY RISING"; R.boardEnd += 15000; return "+15 s OF BOARDING"; }
