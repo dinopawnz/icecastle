@@ -41,7 +41,7 @@
 (function () {
   "use strict";
   const BASE = "https://raw.githubusercontent.com/dinopawnz/icecastle/main/";
-  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"0a1dee","ic_base_d":"eaa798","ic_col":"776a77","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"0747e8","ic_f2":"50dded","ic_f2_d":"739197","ic_f3":"767625","ic_f3_c":"3711a5","ic_f3_d":"a90836","ic_hall":"2ebe9b","ic_hall_d":"448dec","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"2e1d03","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"ab11cc","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_fight":"76ada3","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_revived":"b987b7","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_win":"91cce3","icr_ban_wisps":"4aa6bc","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"88c2eb","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"1ec737","icr_lance":"603218","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rules":"e303b9","icr_safe":"a163fb","icr_shadow":"2c3d0f","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"e6052c","icr_spikes":"68eed5","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"83420c"};                    // per-file versions: only changed files carry one, so players keep the rest cached
+  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"0a1dee","ic_base_d":"eaa798","ic_col":"776a77","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"0747e8","ic_f2":"50dded","ic_f2_d":"739197","ic_f3":"767625","ic_f3_c":"3711a5","ic_f3_d":"a90836","ic_hall":"2ebe9b","ic_hall_d":"448dec","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"2e1d03","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"ab11cc","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_fight":"76ada3","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_revived":"b987b7","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_win":"91cce3","icr_ban_wisps":"4aa6bc","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"88c2eb","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"98c130","icr_lance":"603218","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rules":"e303b9","icr_safe":"a163fb","icr_shadow":"50ef2d","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"e6052c","icr_spikes":"68eed5","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"83420c"};                    // per-file versions: only changed files carry one, so players keep the rest cached
   const HOST_CODE = "4237";             // I-C-E-S on a phone keypad
   const AUTO_BUILD_MS = 0;              // e.g. 60000 = build by itself a minute after loading
   const FRONT = 118;                    // the arrival point is this far in front of the keep's centre
@@ -346,8 +346,8 @@
       const BOARD_Y = 0.0, RISE_V = 2.8;
       const HW = { a: 4.6, b: 5.0, c: 5.0, d: 4.8 };
       const FLOOR = 36.05, ARENA = 100, BOARD_MS = 45000, ARM_MS = 10000, CROWN_UP = 95;
-      const VULN_MS = 4000, CHARGE_S = 3, RELIGHT_MS = 4000, THAW_MS = 2000, GRACE_MS = 8000, ARM_GRACE = 1500;
-      const BS = 1.25, BODY_S = 15.5, BODY_Y = 11.4, HEART = [0, 20, 1.5], BEACON = [0, 7, 35];
+      const FIST_REST = (3.9 * 6.0 / 4.6 + 0.25) * 1.9 - 1.95, VULN_MS = 4000, CHARGE_S = 3, RELIGHT_MS = 4000, THAW_MS = 2000, GRACE_MS = 8000, ARM_GRACE = 1500;
+      const BS = 1.9, BK = BS / 1.25, HAND_S = 6.0, HK = BK * HAND_S / 4.6, BODY_S = 15.5, BODY_Y = 11.4, HEART = [0, 20, 1.5], BEACON = [0, 7, 35];
       const PAD_MS = 250, FLOOR_MS = 400;
       const BAN_SPOTS = [45, 135, 225, 315], TAB_SPOTS = [0, 90, 180, 270], BAN_R = 96, BAN_Y = 27, BAN_S = 1.6, TAB_R = 95;      // banners and tablets out at the big rim
       const BANNERS = ["board", "spikes", "fight", "nova", "wisps", "storm", "beacon", "last", "revived", "rage", "win", "lost", "fold"];
@@ -456,7 +456,7 @@
         R.bars = BAN_SPOTS.map((a) => { const [x, z] = polar(a, BAN_R), g = el("m-group", { x, y: BAN_Y - 2.4, z, ry: a + 180, sx: BAN_S, sy: BAN_S, sz: BAN_S }, R.G); model("icr_hpframe", {}, g); const f = el("m-group", { x: -12.1, sx: 1 }, g); model("icr_hpfill", {}, f); return f; });
         banner("board"); R.pos = new Map(); watchAll(); musicOn();
         // the Empress rises through the middle: glacier, body (swaying), halo of 16 blades (her life), two floating hands
-        const B = R.boss = el("m-group", { y: -40, sx: BS, sy: BS, sz: BS }, R.G); tween(B, "y", -40, 0, 9000, "easeOutCubic");
+        const B = R.boss = el("m-group", { y: -60, sx: BS, sy: BS, sz: BS }, R.G); tween(B, "y", -60, 0, 10000, "easeOutCubic");
         model("icq_base", {}, B);
         const P = R.pose = el("m-group", { y: BODY_Y }, B);
         const sway = el("m-group", {}, P); anim(sway, "ry", -14, 14, 12000, { pingPong: true, easing: "easeInOutSine" });
@@ -466,9 +466,9 @@
         model("icq_ring", {}, spin);
         for (let j = 0; j < 16; j++) { const a = j * 22.5 * Math.PI / 180; R.blades.push(model("icq_blade", { x: 5.0 * Math.sin(a), y: 5.0 * Math.cos(a), rz: -j * 22.5 }, spin)); }
         R.hands = [-1, 1].map((sg) => { const h = el("m-group", { x: sg * 8.8, y: 13, z: 3.2 }, B), bob = el("m-group", {}, h);
-          anim(bob, "y", -0.6, 0.6, 3800 + sg * 400, { pingPong: true, easing: "easeInOutSine" }); model("icq_hand", { sx: 4.6 * sg, sy: 4.6, sz: 4.6 }, bob);
+          anim(bob, "y", -0.6, 0.6, 3800 + sg * 400, { pingPong: true, easing: "easeInOutSine" }); model("icq_hand", { sx: HAND_S * sg, sy: HAND_S, sz: HAND_S }, bob);
           const H = { g: h, bob, home: [sg * 8.8, 13, 3.2], on: new Map(), vuln: 0, tickAt: 0, mark: null };
-          H.pad = PAD({ y: 3.9, width: 2.6, height: 0.5, depth: 6.4 }, bob, PAD_MS);          // the back of the gauntlet can be stood on (tracked like a platform)
+          H.pad = PAD({ y: 3.9 * HAND_S / 4.6, width: 2.6 * HAND_S / 4.6, height: 0.5, depth: 6.4 * HAND_S / 4.6 }, bob, PAD_MS);          // the back of the gauntlet can be stood on (tracked like a platform)
           listen(H.pad, (k, id) => { const q = player(id); if (k === "end") { H.on.delete(id); if (q.surf === H.on) q.surf = null; return; } H.on.set(id, now()); q.plat = -4; q.platAt = now(); q.surf = H.on; });
           return H; });
         // the platforms. Each owns its own patch of air (they can never touch); visual model + its pad ride in one group
@@ -516,8 +516,8 @@
         R.P.forEach((q) => { if (q.st === "dead") thaw(q, null, true); });
         if (result === "won") {
           pose("rx", -22, 1800, "easeOutCubic"); R.hands.forEach((h, i) => { tween(h.g, "y", +h.g.getAttribute("y"), -2, 1700, "easeInQuad"); later(1700, () => { if (R) burst([+h.g.getAttribute("x") * BS, 0.3, +h.g.getAttribute("z") * BS], 2.5, i === 0); }); });
-          for (let i = 0; i < 9; i++) later(300 + i * 230, () => { if (R) burst([rand(-5, 5), rand(14, 34), rand(-3, 5)], rand(2, 3.5), i % 3 === 0); });
-          later(1900, () => { if (!R) return; tween(R.boss, "y", 0, -30, 3800, "easeInCubic"); tween(R.halo, "sx", 1, 1.8, 700, "easeOutQuad"); tween(R.halo, "sy", 1, 1.8, 700, "easeOutQuad"); later(700, () => { if (R && R.halo.parentNode) { burst([0, 34, 0], 5, true); R.halo.remove(); } }); });
+          for (let i = 0; i < 9; i++) later(300 + i * 230, () => { if (R) burst([rand(-5, 5) * BK, rand(14, 34) * BK, rand(-3, 5) * BK], rand(2, 3.5) * BK, i % 3 === 0); });
+          later(1900, () => { if (!R) return; tween(R.boss, "y", 0, -30 * BK, 3800, "easeInCubic"); tween(R.halo, "sx", 1, 1.8, 700, "easeOutQuad"); tween(R.halo, "sy", 1, 1.8, 700, "easeOutQuad"); later(700, () => { if (R && R.halo.parentNode) { burst([0, 34 * BK, 0], 5 * BK, true); R.halo.remove(); } }); });
           sfx("df_shatter.mp3"); later(900, () => sfx("df_win.mp3")); }
         if (R.spikes) tween(R.spikes, "sy", 1, 0.02, 1500, "easeInQuad");
         R.armed = false; banner(result === "won" ? "win" : "lost");
@@ -616,8 +616,9 @@
       function mark(p, at, kind) {                  // "warn": this platform is about to be hit (invisible - her attack itself is the warning)
         if (p.gone || p[kind]) return; p[kind] = { m: null, at };                    // no coloured tile: the warning is her fist / the icicle above it...
         if (kind !== "warn") return;                                                 // ...and its SHADOW: a dark patch with a glowing rim grows on the platform until the blow lands
-        const ms = Math.max(400, at - now()), g = el("m-group", { y: 0.13, sx: p.hw * 0.25, sy: 1, sz: p.hw * 0.25 }, p.gm); model("icr_shadow", {}, g);
-        tween(g, "sx", p.hw * 0.25, p.hw * 0.82, ms, "easeInQuad"); tween(g, "sz", p.hw * 0.25, p.hw * 0.82, ms, "easeInQuad"); p[kind].m = g;
+        const ms = Math.max(400, at - now()), g = el("m-group", { y: 0.13, sx: p.hw * 0.3, sy: 1, sz: p.hw * 0.3 }, p.gm), sp = el("m-group", {}, g);
+        anim(sp, "ry", 0, 360, 2400); model("icr_shadow", {}, sp);                               // a frost sigil that spins and spreads until the blow lands
+        tween(g, "sx", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); tween(g, "sz", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); p[kind].m = g;
         later(ms + 4000, () => { if (g.parentNode) g.remove(); });
       }
       function unmark(p, kind) { if (p[kind]) { if (p[kind].m) p[kind].m.remove(); p[kind] = null; } }
@@ -683,23 +684,29 @@
         tween(g, "sx", r0, r1, ms, "easeOutQuad"); tween(g, "sz", r0, r1, ms, "easeOutQuad"); later(ms, () => g.remove());
       }
       function slam(h, p, t, W) {                    // the fist rises over the platform, follows it, then smashes down at the moment it shatters
-        const c = ppos(p, t + W); handTo(h, [c[0], c[1] + 13, c[2]], W * 0.5);
+        const c = ppos(p, t + W); handTo(h, [c[0], c[1] + 10.5 * HK, c[2]], W * 0.5);
         const glow = el("m-group", { y: 2.3, sx: 0.1, sy: 0.1, sz: 0.1 }, h.bob), gs = el("m-group", {}, glow); anim(gs, "ry", 0, 360, 900); model("icr_wisp", {}, gs);   // frost gathering round the fist
         ["sx", "sy", "sz"].forEach((a) => tween(glow, a, 0.1, 2.6, W - 300, "easeInQuad")); Lf(W - 250, () => glow.remove()); later(W + 200, () => { if (glow.parentNode) glow.remove(); });
         Lf(W * 0.35, () => sfx("df_crack.mp3", 0.35));
-        Lf(W * 0.55, () => { const c2 = ppos(p, t + W); handTo(h, [c2[0], c2[1] + 12, c2[2]], W * 0.45 - 330); });
-        Lf(W - 300, () => { const c3 = ppos(p, t + W); handTo(h, [c3[0], c3[1] + 2.4, c3[2]], 300, "easeInCubic");
+        Lf(W * 0.55, () => { const c2 = ppos(p, t + W); handTo(h, [c2[0], c2[1] + 9.7 * HK, c2[2]], W * 0.45 - 330); });
+        Lf(W - 300, () => { const c3 = ppos(p, t + W); handTo(h, [c3[0], c3[1] + 2.4 * HK, c3[2]], 300, "easeInCubic");
           Lf(300, () => { burst(c3, 1.8, true); shock(c3, 1, 7, 600);
-            handTo(h, [c3[0], c3[1] - 2.9, c3[2]], 500, "easeOutQuad");                 // the fist sinks a little and rests there, its back level with the platforms round it
+            handTo(h, [c3[0], c3[1] - FIST_REST, c3[2]], 500, "easeOutQuad");                 // the fist sinks a little and rests there, its back level with the platforms round it
             const tok = h.vuln = now() + VULN_MS; if (h.mark) h.mark.remove(); h.mark = el("m-group", { y: 4.2, sx: 1.4, sz: 3.1 }, h.bob); model("icr_lance", {}, h.mark); tween(h.mark, "sy", 0.05, 1, 300, "easeOutBack");
             Lf(VULN_MS, () => { if (h.vuln !== tok) return; h.vuln = 0; if (h.mark) { h.mark.remove(); h.mark = null; } handHome(h, 1500); }); }); });     // (only its own window - a newer slam may have reopened it)
       }
-      function icicle(p, t, W) {                     // an icicle grows above the platform, trembles, then drops
-        const c = ppos(p, t + W), top = 52, g = el("m-group", { x: c[0], y: top, z: c[2], sy: 0.05 }, R.G), sh = el("m-group", {}, g);
-        model("icr_icicle", {}, sh); tween(g, "sy", 0.05, 1, Math.min(900, W * 0.4), "easeOutBack"); anim(sh, "rz", -3, 3, 140, { pingPong: true });
-        Lf(W - 1400, () => { const c2 = ppos(p, t + W); g.setAttribute("x", r3(c2[0])); g.setAttribute("z", r3(c2[2])); tween(g, "y", top, c2[1] + 0.4, 700, "easeInQuad");
-          Lf(700, () => { g.remove(); burst(c2, 1.4, false); }); });
-        later(W + 1500, () => { if (g.parentNode) g.remove(); });
+      function icicle(p, t, W) {                     // a GREAT ICICLE tears out of the sky 30 m over the platform, trembles with a beam of frost locked on it, then
+        const c = ppos(p, t + W), top = c[1] + 30, L = 12;      // smashes down (half a second) trailing frost - and the platform shatters a moment later
+        const g = el("m-group", { x: r3(c[0]), y: r3(top), z: r3(c[2]), sx: 0.05, sy: 0.05, sz: 0.05 }, R.G), sh = el("m-group", {}, g);
+        model("icr_icicle", {}, sh); ["sx", "sy", "sz"].forEach((a) => tween(g, a, 0.05, 1, Math.min(900, W * 0.35), "easeOutBack"));
+        burst([c[0], top - 0.3, c[2]], 2.4, false); anim(sh, "rz", -2.2, 2.2, 110, { pingPong: true });
+        const ln = el("m-group", { x: r3(c[0]), y: r3(top - L), z: r3(c[2]), rx: 90 }, R.G), lm = el("m-group", { sz: r3(Math.max(1, top - L - c[1])), sx: 0.1, sy: 0.1 }, ln);       // the target line
+        model("icr_beam", {}, lm); later(Math.min(900, W * 0.35), () => { if (lm.parentNode) anim(lm, "sx", 0.12, 0.32, 260, { pingPong: true, easing: "easeInOutSine" }); });
+        const FALL = 450;
+        Lf(W - 200 - FALL, () => { ln.remove(); const c2 = ppos(p, t + W); g.setAttribute("x", r3(c2[0])); g.setAttribute("z", r3(c2[2])); tween(g, "y", top, c2[1] + L, FALL, "easeInQuad");
+          const tr = el("m-group", { rx: -90 }, g), tm = el("m-group", { sz: 0.1, sx: 1.6, sy: 1.6 }, tr); model("icr_beam", {}, tm); tween(tm, "sz", 0.1, 16, FALL, "easeInQuad");   // its frost trail
+          Lf(FALL, () => { g.remove(); burst([c2[0], c2[1] + 0.4, c2[2]], 2.6, true); shock(c2, 1, 10, 700, 1.6); }); });
+        later(W + 1500, () => { if (g.parentNode) g.remove(); if (ln.parentNode) ln.remove(); });
       }
       function beam(h, p, t, W) {                    // she points; the frost charges in her palm, then a beam cracks across to the platform
         const c = ppos(p, t + W), mid = [c[0] * 0.55, c[1] + 6, c[2] * 0.55]; handTo(h, mid, W * 0.6);
@@ -762,9 +769,9 @@
           slam(hl, fl, t, W); if (fr !== fl) slam(hr, fr, t, W);
           pose("rx", 7, W * 0.5); Lf(W - 300, () => pose("rx", -4, 300, "easeInCubic")); Lf(W + 600, () => pose("rx", 0, 1400));
         } else if (k === "rain") {                       // arms raised, the icicles form over the highest platforms
-          R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 7, 46, 2], 650, "easeInCubic"));                 // both fists punch the sky
-          Lf(650, () => { burst([0, 58, 2], 6, true); shock([0, 56, 2], 4, 48, 1100, 3); }); T.forEach((p) => Lf(700, () => icicle(p, t, W)));
-          pose("rx", -9, W * 0.4); Lf(W - 500, () => { pose("rx", 5, 500, "easeInCubic"); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 13, 20, 7], 500, "easeInCubic")); });
+          R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 7 * BK, 46 * BK, 2 * BK], 650, "easeInCubic"));                 // both fists punch the sky
+          Lf(650, () => { burst([0, 58 * BK, 2 * BK], 6 * BK, true); shock([0, 56 * BK, 2 * BK], 4, 60, 1100, 3); }); T.forEach((p) => Lf(700, () => icicle(p, t, W)));
+          pose("rx", -9, W * 0.4); Lf(W - 500, () => { pose("rx", 5, 500, "easeInCubic"); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 13 * BK, 20 * BK, 7 * BK], 500, "easeInCubic")); });
           Lf(W + 600, () => { pose("rx", 0, 1300); R.hands.forEach((h) => handHome(h, 1300)); });
         } else if (k === "crowd") {                      // frost beams from her palms to the fullest platforms
           T.forEach((p, i) => { const h = i % 2 ? hr : hl; if (i < 2) beam(h, p, t, W); else Lf(W - 140, () => { const a = handW(h), c = ppos(p, now()); burst(c, 1.5, false); }); });
@@ -773,9 +780,9 @@
           swipe(side(T[0]), T, t, W);                     // anyone still standing on one when it passes is slapped off into the spikes (JUMP over it, or get off)
         } else if (k === "sweep") {                      // one arm swings across a whole side: the platforms burst one after another as it passes
           const h = side(T[0]), SW = Math.min(1600, 260 * T.length), t0 = W - SW;
-          const c0 = ppos(T[0], t + t0); handTo(h, [c0[0], c0[1] + 6, c0[2]], t0 * 0.8);
+          const c0 = ppos(T[0], t + t0); handTo(h, [c0[0], c0[1] + 6 * HK, c0[2]], t0 * 0.8);
           T.forEach((p, i) => { const at = t + t0 + (i + 1) * SW / T.length; p.warn.at = at;
-            Lf(t0 + i * SW / T.length, () => { const c = ppos(p, at); handTo(h, [c[0], c[1] + 1.8, c[2]], SW / T.length, "linear"); Lf(SW / T.length, () => burst(c, 1.5, i % 2 === 0)); }); });
+            Lf(t0 + i * SW / T.length, () => { const c = ppos(p, at); handTo(h, [c[0], c[1] + 1.8 * HK, c[2]], SW / T.length, "linear"); Lf(SW / T.length, () => burst(c, 1.5, i % 2 === 0)); }); });
           const a0 = Math.atan2(c0[0], c0[2]) * 180 / Math.PI; pose("ry", clamp(a0, -40, 40), t0); Lf(W + 500, () => { pose("ry", 0, 1600); handHome(h, 1600); });
         }
         R.lastAtk = k; sfx("df_crack.mp3", 0.5);
@@ -788,26 +795,26 @@
         if (R.nova || R.storm) return "SHE IS ALREADY CASTING"; const t = now(), at = t + D().novaWarn * 1000;
         R.nova = { at }; banner("nova", D().novaWarn * 1000 + 2500); sfx("df_whiteout.mp3", 0.9); R.lastAtk = "nova";
         if (R.tide) R.tide.remove(); const tide = R.tide = el("m-group", { y: -0.8 }, R.G); model("icr_tide", {}, tide); tween(tide, "y", -0.8, WAVE_H, at - t, "easeInOutSine");
-        const W = at - t; pose("y", BODY_Y + 2.2, W * 0.8); pose("rx", -8, W * 0.8); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 17, 27, 1], W * 0.7));
+        const W = at - t; pose("y", BODY_Y + 2.2, W * 0.8); pose("rx", -8, W * 0.8); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 17 * BK, 27 * BK, 1 * BK], W * 0.7));
         tween(R.spin2, "rz", 0, 720, W, "easeInCubic"); tween(R.halo, "sx", 1, 1.25, W, "easeInQuad"); tween(R.halo, "sy", 1, 1.25, W, "easeInQuad");
-        Lf(W - 260, () => { pose("y", BODY_Y - 0.8, 260, "easeInCubic"); pose("rx", 6, 260, "easeInCubic"); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 11, 4, 9], 260, "easeInCubic")); });
+        Lf(W - 260, () => { pose("y", BODY_Y - 0.8, 260, "easeInCubic"); pose("rx", 6, 260, "easeInCubic"); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 11 * BK, 4 * BK, 9 * BK], 260, "easeInCubic")); });
         Lf(W + 900, () => { pose("y", BODY_Y, 1600); pose("rx", 0, 1600); R.hands.forEach((h) => handHome(h, 1600)); tween(R.halo, "sx", 1.25, 1, 1200); tween(R.halo, "sy", 1.25, 1, 1200); });
         return "FROST WAVE IN " + Math.round(D().novaWarn) + " s - CLIMB ABOVE " + WAVE_H + " m";
       }
-      function wave(ms, s) { [[0.4, 1], [9, 1.6], [19, 1.3]].forEach(([y, sy]) => shock([0, y, 0], 8, 104, ms, sy * s)); burst([0, 20, 4], 4, false); }
+      function wave(ms, s) { [[0.4, 1], [9, 1.6], [19, 1.3]].forEach(([y, sy]) => shock([0, y, 0], 8, 104, ms, sy * s)); burst([0, 20 * BK, 4 * BK], 4 * BK, false); }
       function storm() {
         if (R.storm || R.nova) return "SHE IS ALREADY CASTING"; const at = now() + D().warn * 1000 + 2000;
         R.plats.forEach((p) => { if (!p.gone) mark(p, at + 99999, "warn"); }); R.storm = { at }; banner("storm", 12000); sfx("df_whiteout.mp3"); R.lastAtk = "storm";
-        const W = at - now(); pose("rx", -14, W * 0.85); pose("y", BODY_Y + 1.5, W * 0.85); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 7, 40, -1], W * 0.8));
+        const W = at - now(); pose("rx", -14, W * 0.85); pose("y", BODY_Y + 1.5, W * 0.85); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 7 * BK, 40 * BK, -1 * BK], W * 0.8));
         tween(R.spin2, "rz", 0, -1080, W, "easeInCubic");
-        Lf(W - 300, () => { pose("rx", 9, 300, "easeInCubic"); pose("y", BODY_Y - 1, 300, "easeInCubic"); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 14, 2, 8], 300, "easeInCubic")); });
+        Lf(W - 300, () => { pose("rx", 9, 300, "easeInCubic"); pose("y", BODY_Y - 1, 300, "easeInCubic"); R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 14 * BK, 2 * BK, 8 * BK], 300, "easeInCubic")); });
         Lf(W + 1200, () => { pose("rx", 0, 1800); pose("y", BODY_Y, 1800); R.hands.forEach((h) => handHome(h, 1800)); });
         return "SHATTER STORM - EVERY PLATFORM BREAKS";
       }
       // ice wisps: hunt players standing on platforms; touch = frozen right there
       function wisps(count) {
         const t = now(), n = count || Math.max(2, Math.round(R.n / 10 * D().wisps));
-        R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 9, 22, 12], 700)); pose("rx", 5, 700); Lf(1800, () => { pose("rx", 0, 1400); R.hands.forEach((h) => handHome(h, 1400)); });
+        R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 9 * BK, 22 * BK, 12 * BK], 700)); pose("rx", 5, 700); Lf(1800, () => { pose("rx", 0, 1400); R.hands.forEach((h) => handHome(h, 1400)); });
         for (let i = 0; i < n; i++) { const hw = handW(R.hands[i % 2]), a = i * 360 / n + rand(-15, 15), [x, z] = [hw[0] + rand(-1.5, 1.5), hw[2] + rand(-1, 1)], y = hw[1] + rand(-1, 1);
           const g = el("m-group", { x, y, z }, R.G), s = el("m-group", {}, g); anim(s, "ry", 0, 360, 1400); model("icr_wisp", { sx: 1.3, sy: 1.3, sz: 1.3 }, s);
           const [ox, oz] = polar(a, 34), oy = rand(12, 24);                 // they stream out of her hands to the edge of her space, then hunt
