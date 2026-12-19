@@ -175,7 +175,7 @@
   function buildWorld() {
     let seed = 2026; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const NOTE_HOOKS = [];                 // a future game can listen to the instruments: (kind, instrument #, midi / string #, connectionId, [x,y,z,ry])
-    const S = { lite: false, sky: SKY, snow: SNOW_ON, lift: false, wind: false, chime: false, seal: false, music: true, mvol: 60 };      // lift = touring by itself; sounds start OFF
+    const S = { lite: false, sky: SKY, snow: SNOW_ON, lift: false, wind: false, chime: false, seal: false, music: false, mvol: 60 };      // castle music starts OFF: the song plays when the raid starts (CASTLE MUSIC on the remote turns it on outside the raid)      // lift = touring by itself; sounds start OFF
 
     // ---------------------------------------------------------------- THE CASTLE (static). "ic_x" = solid (walls, floors, stairs,
     // furniture: its own mesh is the collision), "ic_x_d" = decoration you can walk through (icicles, chandeliers, crystals)
@@ -651,8 +651,8 @@
       function mark(p, at, kind) {                  // "warn": this platform is about to be hit (invisible - her attack itself is the warning)
         if (p.gone || p[kind]) return; p[kind] = { m: null, at };                    // no coloured tile: the warning is her fist / the icicle above it...
         if (kind !== "warn") return;                                                 // ...and its SHADOW: a dark patch with a glowing rim grows on the platform until the blow lands
-        const ms = Math.max(400, at - now()), g = el("m-group", { y: 0.13, sx: p.hw * 0.3, sy: 1, sz: p.hw * 0.3 }, p.gm), sp = el("m-group", {}, g);
-        anim(sp, "ry", 0, 360, 2400); model("icr_shadow", {}, sp);                               // a frost sigil that spins and spreads until the blow lands
+        const ms = Math.max(400, at - now()), g = el("m-group", { y: 0.03, sx: p.hw * 0.3, sy: 1, sz: p.hw * 0.3 }, p.gm), sp = el("m-group", { ry: Math.round(R0() * 360) }, g);
+        model("icr_shadow", {}, sp);              // (flat on the floor and NOT spinning: a spinning sigil under your feet turned and dragged players in Otherside)                               // a frost sigil that spins and spreads until the blow lands
         tween(g, "sx", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); tween(g, "sz", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); p[kind].m = g;
         later(ms + 4000, () => { if (g.parentNode) g.remove(); });
       }
