@@ -404,8 +404,10 @@
         if (kind === "end") return; const t = now(), q = player(id); q.x = cx + P[0]; q.z = cz + P[2]; q.y = 0; q.plat = -1; q.surf = null; q.last = null; q.posAt = t; q.posSrc = null;
         if (R.ph !== "fight") return;
         if (q.st === "in" && R.armed && t > q.grace) freeze(q, null, q.x, q.z);
-        else if (q.st === "in" && (!q.liftAt || t - q.liftAt > 12000)) {        // on the floor but still safe (just freed, missed the lift, just arrived): an ice lift
-          q.liftAt = t; const d = lift(q.x, q.z, 0); q.grace = Math.max(q.grace, t + d + 7000); }      // rises under them at once and carries them up beside a platform
+        else if (q.st === "in" && (!q.liftAt || t - q.liftAt > 20000)) {        // on the floor but still safe (just freed, missed the lift, just arrived): an ice lift
+          q.liftAt = t; const d = lift(q.x, q.z, 0); q.grace = Math.max(q.grace, t + d + 2000); }
+          // (safe for the ride + 2 s, and one lift per 20 s: before, each lift gave 7 s more safety than the wait for the next one, so someone who
+          // ignored the lift could walk the spike floor forever)      // rises under them at once and carries them up beside a platform
         else if (q.st === "dead" && (!q.cell || q.cell.p || (q.cell.y < 0.5 && Math.hypot(q.x - q.cell.x, q.z - q.cell.z) > 3) || q.cell.y >= 0.5)) cellAt(q, null, q.x, q.z);       // out of the cell: it closes round them again
       }
       function onPlat(p, kind, id, P) {
@@ -628,11 +630,12 @@
         if (!R) return; const t = now();
         if (R.banKind && R.banKind !== kind && t < (R.banUntil || 0) && (BAN_PRI[kind] || 0) < (BAN_PRI[R.banKind] || 0)) return;
         const cen = R.ph !== "board";                    // (while boarding the rules tablets stand where the inner banners go)
-        if (R.banKind !== kind || !R.ban || (cen && R.ban.length < 8)) {
-          if (R.ban) R.ban.forEach((m) => m.remove());
-          const mk = (a, r, y, ry, s) => { const [x, z] = polar(a, r); const g = el("m-group", { x, y, z, ry, sx: s, sz: s }, R.G); model("icr_ban_" + kind, {}, g); tween(g, "sy", 0.05, s, 400, "easeOutBack"); return g; };
-          R.ban = BAN_SPOTS.map((a) => mk(a, BAN_R, BAN_Y, a + 180, BAN_S)).concat(cen ? CEN_SPOTS.map((a) => mk(a, CEN_R, CEN_Y, a, CEN_S)) : []);
-        }
+        // the banners are built once (each pops up the first time); after that a new message only swaps the picture on them - one small change per
+        // banner instead of rebuilding all eight (every attack switches them, so this matters with 90 players)
+        const mk = (a, r, y, ry, s) => { const [x, z] = polar(a, r); const g = el("m-group", { x, y, z, ry, sx: s, sz: s }, R.G), m = model("icr_ban_" + kind, {}, g); tween(g, "sy", 0.05, s, 400, "easeOutBack"); return m; };
+        if (!R.ban) R.ban = BAN_SPOTS.map((a) => mk(a, BAN_R, BAN_Y, a + 180, BAN_S));
+        if (cen && R.ban.length < 8) R.ban = R.ban.concat(CEN_SPOTS.map((a) => mk(a, CEN_R, CEN_Y, a, CEN_S)));
+        if (R.banKind !== kind) { const src = url("icr_ban_" + kind); R.ban.forEach((m) => { if (m.getAttribute("src") !== src) m.setAttribute("src", src); }); }
         R.banKind = kind; R.banUntil = ms ? t + ms : 0;
         cancel(R.banT); if (ms) R.banT = later(ms, () => { if (R && R.banKind === kind) { R.banUntil = 0; banner(R.ph === "fight" ? "fight" : R.ph === "board" ? "board" : kind); } });
       }
@@ -647,7 +650,9 @@
       }
       const clock = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
       const ids = (A) => A.slice(0, 6).map((q) => "#" + q.id).join(" ") + (A.length > 6 ? " +" + (A.length - 6) : "");
-      function lifeBar() { const f = clamp(R.hp / R.hpMax, 0.002, 1); R.bars.forEach((b) => tween(b, "sx", +b.getAttribute("sx"), f, 600, "easeOutCubic")); }
+      function lifeBar() {                             // (at most once a second: her fist takes a bite every half second, and there are 8 bars)
+        const t = now(); if (R.barT && t - R.barT < 1000) { if (!R.barQ) R.barQ = later(1000 - (t - R.barT), () => { if (R) { R.barQ = 0; lifeBar(); } }); return; }
+        R.barT = t; const f = clamp(R.hp / R.hpMax, 0.002, 1); R.bars.forEach((b) => { const was = +b.getAttribute("sx"); if (Math.abs(was - f) > 0.001) tween(b, "sx", was, f, 600, "easeOutCubic"); }); }
 
       // ---------------------------------------------------------------- freezing, ice cells, rescues
       function freeze(q, p, x, z) {
@@ -755,13 +760,13 @@
       function lightLance() {
         const t = now(), lit = R.lances.map((p) => ppos(p, t));
         const C = shuffle(R.plats.filter((p) => !p.gone && !p.warn && !p.lance && !p.safe));
-        const p = C.find((p) => lit.every((w) => Math.hypot(w[0] - p.hx, w[2] - p.hz) > 16)) || C[0]; if (!p) return;
+        const p = C.find((p) => lit.every((w) => Math.hypot(w[0] - p.hx, w[2] - p.hz) > 16)) || C[0]; if (!p) return false;
         const g = el("m-group", { y: 0.02 }, p.gm), pl = el("m-group", { sx: p.hw, sz: p.hw }, g); model("icr_lance", {}, pl);
         const sp = el("m-group", { y: 0.1, sx: 0.35, sy: 0.35, sz: 0.35 }, g), spn = el("m-group", {}, sp); anim(spn, "ry", 0, 360, 9000); model("icr_spear", {}, spn);      // the Celestial Lance: a small glint that grows to full size as it charges, slowly turning
         const ar = el("m-group", { y: 7.5 }, g), arb = el("m-group", {}, ar); anim(arb, "y", 0, 1.6, 900, { pingPong: true, easing: "easeInOutSine" });     // a big gold arrow bobbing over it: GATHER HERE
         const ars = el("m-group", { sx: 1.6, sy: 1.6, sz: 1.6 }, arb); anim(ars, "ry", 0, 360, 6000); model("icr_arrow", {}, ars);
         const pips = []; for (let j = 0; j < 6; j++) { const [x, z] = polar(j * 60 + 30, 1.5), pg = el("m-group", { x, y: 0.1, z, sy: 0.05 }, g); model("icr_pip", {}, pg); pips.push(pg); }
-        p.lance = { g, sp, pips, lit: 0, charge: 0, shown: 0.35, by: new Map() }; R.lances.push(p);
+        p.lance = { g, sp, pips, lit: 0, charge: 0, shown: 0.35, by: new Map() }; R.lances.push(p); return true;
       }
       function unLance(p, broken) { if (!p.lance) return; p.lance.g.remove(); p.lance = null; R.lances = R.lances.filter((x) => x !== p); R.relight.push(now() + (broken ? RELIGHT_MS + 1500 : RELIGHT_MS)); }
       function fire(p) {
@@ -1023,7 +1028,10 @@
         R.hands.forEach((h) => { if (!h.vuln || t > h.vuln || t < h.tickAt) return; h.tickAt = t + 500; const on = [];
           h.on.forEach((at, id) => { const q = R.P.get(id); if (q && q.st === "in" && q.last === h.on) on.push(q); else if (!q || q.last !== h.on) h.on.delete(id); });
           if (!on.length) return; const dmg = 0.15 * Math.min(on.length, 4); on.forEach((q) => { q.dmg += dmg / on.length; }); burst(handW(h), 0.9, false); hurt(dmg); });
-        R.relight = R.relight.filter((at) => { if (t >= at && R.lances.length < R.nLances) { lightLance(); return false; } return true; });
+        // (a lance that finds no free platform - a storm, every platform warned - tries again next tick instead of being lost for good: losing them all
+        // left her unbeatable on 2 life in testing. And if the count ever drifts, the missing ones are queued again.)
+        R.relight = R.relight.filter((at) => { if (t >= at && R.lances.length < R.nLances) return !lightLance(); return true; });
+        if (R.lances.length + R.relight.length < R.nLances) R.relight.push(t + RELIGHT_MS);
         // rescues: friends on a frozen player's gold roof
         R.cells.forEach((c) => { let k = 0; const by = [];
           c.roof.forEach((at, id) => { const r = R.P.get(id); if (r && r.st === "in" && r.last === c.roof) { k++; by.push(r); } else if (!r || r.last !== c.roof) c.roof.delete(id); });
@@ -1042,7 +1050,7 @@
           if (!R.beacon && t >= R.nextBeacon) lightBeacon(false);
         }
         // who is still up
-        let alive = 0, dead = 0; R.P.forEach((q) => { if (q.st === "in") { if (q.last || q.cell || t - q.seen < 90000) alive++; } else if (q.st === "dead") dead++; });      // (an "in" player with no platform under them, unheard of for 90 s, has wandered off) R.alive = alive; R.dead = dead;
+        let alive = 0, dead = 0; R.P.forEach((q) => { if (q.st === "in") { if (q.last || q.cell || t - q.seen < 90000) alive++; } else if (q.st === "dead") dead++; }); R.alive = alive; R.dead = dead;      // (an "in" player with no platform under them, unheard of for 90 s, has wandered off)
         if (alive && dead && alive <= Math.max(1, Math.round((alive + dead) * 0.15)) && !R.beacon && t - R.lastChance > 45000) { R.lastChance = t; lightBeacon(true); }
         if (!alive && dead) { R.wipe = R.wipe || t + 2500; if (t >= R.wipe) finish("lost"); } else R.wipe = 0;          // everyone still in the raid is frozen (counted at the start or joined later)
         if (!alive && !dead) { R.empty = R.empty || t + 60000; if (t >= R.empty) finish("lost"); } else R.empty = 0;     // nobody left in the raid at all for a minute: it ends
