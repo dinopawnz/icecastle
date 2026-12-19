@@ -742,7 +742,18 @@
         else { k = "oz"; to = rand(-RG.wr, RG.wr); v = rand(0.7, 1.3); }
         if (Math.abs(to - p[k]) < 0.5) { p.pause = t + 800; return; }
         const dur = Math.abs(to - p[k]) / (v * sp) * 1000;
-        p.leg = { k, from: p[k], to, t0: t, dur }; glide(p.gm, ATTR[k], p[k], to, dur, "easeInOutSine");
+        p.leg = { k, from: p[k], to, t0: t, dur }; glide(p.gm, ATTR[k], p[k], to, dur, "easeInOutSine"); p.nAnim = (p.nAnim || 0) + 1;
+      }
+      // FRAME RATE (Ride Lab 3's cure): every stretch a platform moves is a new animation on its group, and they keep costing frames until that group
+      // is deleted. So between stretches, once a platform has made 10 and NOBODY is on it, it gets a fresh group: everything on it moves over, the old
+      // group (and every animation on it) is deleted. Same smooth wandering as always - the animations just don't pile up.
+      function freshPlat(p, t) {
+        if ((p.nAnim || 0) < 10 || p.gone || p.on.size || p.warn || (p.cells && p.cells.size) || p.leg) return;
+        for (const q of R.P.values()) if (q.plat === p.i || q.last === p.on || (q.cell && q.cell.p === p)) return;
+        const old = p.gm, g = el("m-group", { x: r3(p.ox), y: r3(p.oy), z: r3(p.oz) }, p.g);
+        Array.from(old.children).forEach((c) => { if (c.tagName !== "M-ATTR-ANIM") g.appendChild(c); });
+        if (old._gl) Object.values(old._gl).forEach((rec) => rec && cancel(rec.h));
+        old.remove(); p.gm = g; p.nAnim = 0; p.fresh = (p.fresh || 0) + 1;
       }
       // FRAME RATE: a platform's drifting is set up ONCE - an up/down drift and a sideways and an in/out sway that repeat by themselves, with short
       // pauses at the ends - so no new animation is ever added to it again. (It used to get a new animation for every stretch it moved: about 2,300 a
@@ -764,7 +775,7 @@
       function rise(t) {
         R.risen = true;
         R.plats.forEach((p, i) => { unmark(p, "safe"); if (p.gone) return; const to = rand(p.RG.up[0], p.RG.up[1]), dur = Math.max(1200, (to - p.oy) / RISE_V * 1000), t0 = t + 400 + (i % 6) * 120;
-          later(t0 - t, () => { if (!R || p.gone) return; p.leg = { k: "oy", from: p.oy, to, t0: now(), dur }; glide(p.gm, "y", p.oy, to, dur, "easeInOutSine"); });
+          later(t0 - t, () => { if (!R || p.gone) return; p.leg = { k: "oy", from: p.oy, to, t0: now(), dur }; glide(p.gm, "y", p.oy, to, dur, "easeInOutSine"); p.nAnim = (p.nAnim || 0) + 1; });
           p.pause = R.boardEnd + rand(300, 2500); });
       }
       function mark(p, at, kind) {                  // "warn": this platform is about to be hit (invisible - her attack itself is the warning)
@@ -1045,7 +1056,7 @@
         R.plats.forEach((p) => {
           if (p.leg && t >= p.leg.t0 + p.leg.dur) { p[p.leg.k] = p.leg.to; p.leg = null; p.pause = Math.max(p.hold || 0, t + rand(500, 3200) / (d.speed * stageMul())); }
           if (p.gone) { if (fight && t >= p.back && !R.nova && !R.storm) regen(p); return; }
-          if (!p.mot && !p.leg && t >= p.pause && fight) startLoop(p, t);
+          if (!p.leg && t >= p.pause && fight && !p.warn && !(p.safe && R.nova)) { freshPlat(p, t); nextLeg(p, t); }
           if (p.warn && t >= p.warn.at) { if (p.warn.swipe) { unmark(p, "warn"); knock(p); } else shatter(p, 0, true); }
           p.on.forEach((at, id) => { const q = R.P.get(id); if (!q || q.last !== p.on) p.on.delete(id); });
         });
