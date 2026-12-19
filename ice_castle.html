@@ -560,8 +560,12 @@
       }
       // a platform's model + its pad (both inside gm, so they ride together)
       function dress(p, appearAt) {
-        const s = p.hw / 3.2, vis = el("m-group", { sy: 0.03 }, p.gm); p.vis = vis;
-        model("icr_plat_" + p.kind, {}, vis);
+        // FRAME RATE: a platform that shattered keeps its look (tucked away far below) and gets it back when it re-forms, instead of a new model
+        // each time; after 6 comebacks the look is replaced so its grow/shatter animations can't pile up
+        let vis = p.oldVis && p.oldVis.parentNode && (p.visUses || 0) < 6 ? p.oldVis : null;
+        if (vis) { vis.setAttribute("y", "0"); p.visUses = (p.visUses || 0) + 1; }
+        else { if (p.oldVis && p.oldVis.parentNode) p.oldVis.remove(); vis = el("m-group", { sy: 0.03 }, p.gm); model("icr_plat_" + p.kind, {}, vis); p.visUses = 0; }
+        p.vis = vis; p.oldVis = null;
         const grow = () => { if (vis.parentNode) tween(vis, "sy", 0.03, 1, 600, "easeOutBack"); };
         if (appearAt && appearAt > now()) later(appearAt - now(), grow); else grow();
         p.pad = PAD({ y: -0.03, width: p.hw * 1.9, height: 0.4, depth: p.hw * 1.9 }, p.gm, PAD_MS);      // (its top is 17 cm up: you stand just over the warning sigil, never on it)
@@ -779,19 +783,26 @@
       function mark(p, at, kind) {                  // "warn": this platform is about to be hit (invisible - her attack itself is the warning)
         if (p.gone || p[kind]) return; p[kind] = { m: null, at };                    // no coloured tile: the warning is her fist / the icicle above it...
         if (kind !== "warn") return;                                                 // ...and its SHADOW: a dark patch with a glowing rim grows on the platform until the blow lands
-        const ms = Math.max(400, at - now()), g = el("m-group", { y: 0.12, sx: p.hw * 0.3, sy: 1, sz: p.hw * 0.3 }, p.gm), sp = el("m-group", {}, g);
-        anim(sp, "ry", 0, 360, 2400); model("icr_shadow", {}, sp);      // the spinning frost sigil, as before - now just UNDER the platform's pad, so it can't turn or drag anyone standing on it                               // a frost sigil that spins and spreads until the blow lands
-        tween(g, "sx", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); tween(g, "sz", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); p[kind].m = g;
-        later(ms + 4000, () => { if (g.parentNode) g.remove(); });
+        // the spinning frost sigil, as before (just UNDER the platform's pad, so it can't turn or drag anyone standing on it).
+        // FRAME RATE: each platform keeps ONE sigil and reuses it - shown for a warning, tucked away far below after - instead of making and
+        // deleting one for every blow (Otherside may not fully let go of what is deleted). After 8 uses it is replaced, so its growth animations
+        // can't pile up either.
+        const ms = Math.max(400, at - now()); let S = p.sig;
+        if (!S || S.uses >= 8 || !S.g.parentNode) { if (S && S.g.parentNode) S.g.remove(); const g = el("m-group", { y: -400, sx: p.hw * 0.3, sy: 1, sz: p.hw * 0.3 }, p.gm), sp = el("m-group", {}, g);
+          S = p.sig = { g, a: anim(sp, "ry", 0, 360, 2400), uses: 0 }; model("icr_shadow", {}, sp); }
+        S.uses++; if (S.a && S.a.removeAttribute) S.a.removeAttribute("pause-time"); S.g.setAttribute("y", "0.12");
+        tween(S.g, "sx", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); tween(S.g, "sz", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); p[kind].m = S;
+        const use = S.uses; later(ms + 4000, () => { if (p.sig === S && S.uses === use) hideSig(S); });
       }
-      function unmark(p, kind) { if (p[kind]) { if (p[kind].m) p[kind].m.remove(); p[kind] = null; } }
+      function hideSig(S) { if (!S.g.parentNode) return; S.g.setAttribute("y", "-400"); if (S.a && S.a.setAttribute) S.a.setAttribute("pause-time", String(Math.round(now()))); }
+      function unmark(p, kind) { if (p[kind]) { if (p[kind].m) { if (p[kind].m.g) hideSig(p[kind].m); else p[kind].m.remove(); } p[kind] = null; } }
       function shatter(p, backMs, hit) {
         if (p.gone) return;
         if (hit && R.ph === "fight") { const t = now(), c = ppos(p, t);           // whoever is still on it when her blow lands is frozen right there, in mid-air
           p.on.forEach((at, id) => { const q = R.P.get(id); if (q && q.st === "in" && q.surf === p.on && t > q.grace) { const lx = q.plat === p.i ? q.lx : 0, lz = q.plat === p.i ? q.lz : 0, w = ppos(p, t, lx, lz); freezeAt(q, w[0], w[1] + 0.06, w[2]); } }); } p.gone = true; p.back = now() + (backMs || D().regen * 1000); unmark(p, "warn"); unmark(p, "safe");
         if (p.lance) unLance(p, true);
         if (p.cells) { p.cells.forEach((c) => { R.cells.delete(c); c.g.remove(); c.q.cell = null; }); p.cells.clear(); }          // the frozen fall with it; their cell re-forms where they land
-        const v = p.vis; tween(v, "sy", 1, 0.02, 380, "easeInQuad"); later(420, () => v.remove()); p.pad.remove(); p.pad = null; p.vis = null; p.on.clear();
+        const v = p.vis; tween(v, "sy", 1, 0.02, 380, "easeInQuad"); later(420, () => { if (p.vis !== v) { v.setAttribute("y", "-400"); p.oldVis = v; } }); p.pad.remove(); p.pad = null; p.vis = null; p.on.clear();
         R.P.forEach((q) => { if (q.plat === p.i) q.plat = -1; });
       }
       function regen(p) { p.gone = false; dress(p, 0); p.pause = now() + 1200; }
@@ -847,10 +858,17 @@
       }
       const handW = (h) => [+h.g.getAttribute("x") * BS, +h.g.getAttribute("y") * BS, +h.g.getAttribute("z") * BS];
       function pose(attr, to, ms, ease) { tween(R.pose, attr, +(R.pose.getAttribute(attr) || (attr === "y" ? BODY_Y : 0)), to, ms, ease || "easeInOutSine"); }
+      // FRAME RATE: a pool of 12 ice bursts, reused (moved to the spot, popped, tucked away far below) instead of one made and deleted per blow;
+      // each is replaced after 10 uses so its pop animations can't pile up
       function burst(c, s, sound) {
-        const g = el("m-group", { x: c[0], y: c[1] + 0.3, z: c[2], ry: rand(0, 360) }, R.G); model("icr_burst", {}, g);
+        R.bursts = R.bursts || []; const t = now();
+        let B = R.bursts.find((b) => t >= b.free && b.g && b.g.parentNode);
+        if (!B && R.bursts.length < 12) { B = { g: null, uses: 99, free: 0 }; R.bursts.push(B); }
+        if (!B) B = R.bursts.reduce((a, b) => (a.free < b.free ? a : b));
+        if (B.uses >= 10 || !B.g || !B.g.parentNode) { if (B.g && B.g.parentNode) B.g.remove(); B.g = el("m-group", { y: -400, sx: 0.2, sy: 0.2, sz: 0.2 }, R.G); model("icr_burst", {}, B.g); B.uses = 0; }
+        const g = B.g; B.uses++; B.free = t + 800; const at = [c[0], c[1] + 0.3, c[2], rand(0, 360)]; ["x", "y", "z", "ry"].forEach((k, i) => g.setAttribute(k, String(r3(at[i]))));
         tween(g, "sx", 0.2, s, 380, "easeOutCubic"); tween(g, "sy", 0.2, s, 380, "easeOutCubic"); tween(g, "sz", 0.2, s, 380, "easeOutCubic");
-        later(420, () => { tween(g, "sy", s, 0.02, 300, "easeInQuad"); later(320, () => g.remove()); }); if (sound) sfx("df_shatter.mp3", 0.5);
+        later(420, () => { tween(g, "sy", s, 0.02, 300, "easeInQuad"); later(320, () => { if (B.g === g && t + 800 >= B.free - 1) g.setAttribute("y", "-400"); }); }); if (sound) sfx("df_shatter.mp3", 0.5);
       }
       function shock(c, r0, r1, ms, sy) {
         const g = el("m-group", { x: c[0], y: c[1] + 0.15, z: c[2], sy: sy || 1 }, R.G); model("icr_shock", {}, g);
