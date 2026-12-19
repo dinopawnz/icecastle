@@ -386,7 +386,14 @@
       const stageMul = () => (R.stage === 3 ? 1.3 : R.stage === 2 ? 1.15 : 1);
 
       // ---------------------------------------------------------------- platform positions (script time): home + wander offset, turned to its angle
-      const val = (p, k, t) => { const L = p.leg; if (!L || L.k !== k) return p[k]; return L.from + (L.to - L.from) * ease(clamp((t - L.t0) / L.dur, 0, 1)); };
+      // where a looping ping-pong m-attr-anim has it at time t (the same maths Otherside uses, pauses at both ends included)
+      function loopAt(M, t) {
+        if (t < M.t0) return M.a; let r = ((t - M.t0) % M.D) / M.D; const dr = clamp(M.dl / M.D, 0, 0.5);
+        if (r < dr / 2) r = 0; else if (r > 0.5 - dr / 2 && r < 0.5 + dr / 2) r = 1; else if (r > 1 - dr / 2) r = 0;
+        else r = r > 0.5 ? 1 - (r - 0.5 - dr / 2) * 2 / (1 - dr * 2) : (r - dr / 2) * 2 / (1 - dr * 2);
+        return M.a + (M.b - M.a) * ease(r);
+      }
+      const val = (p, k, t) => { if (p.mot && p.mot[k]) return loopAt(p.mot[k], t); const L = p.leg; if (!L || L.k !== k) return p[k]; return L.from + (L.to - L.from) * ease(clamp((t - L.t0) / L.dur, 0, 1)); };
       function ppos(p, t, lx, lz) {
         const ox = val(p, "ox", t) + (lx || 0), oz = val(p, "oz", t) + (lz || 0), c = Math.cos(p.a * Math.PI / 180), s = Math.sin(p.a * Math.PI / 180);
         return [p.hx + ox * c + oz * s, val(p, "oy", t), p.hz - ox * s + oz * c];
@@ -737,6 +744,23 @@
         const dur = Math.abs(to - p[k]) / (v * sp) * 1000;
         p.leg = { k, from: p[k], to, t0: t, dur }; glide(p.gm, ATTR[k], p[k], to, dur, "easeInOutSine");
       }
+      // FRAME RATE: a platform's drifting is set up ONCE - an up/down drift and a sideways and an in/out sway that repeat by themselves, with short
+      // pauses at the ends - so no new animation is ever added to it again. (It used to get a new animation for every stretch it moved: about 2,300 a
+      // minute across the arena, and every one of them kept costing frames until the end of the raid - the frame rate sank the longer it went on.)
+      function startLoop(p, t) {
+        const RG = p.RG, sp = D().speed, t0 = Math.round(now()), mot = {};
+        const axis = (k, b, v, dlo, dhi) => { const a = p[k]; if (Math.abs(b - a) < 0.6) b = a + (b >= a ? 0.6 : -0.6); const one = Math.abs(b - a) / (v * sp) * 1000, dl = rand(dlo, dhi);
+          mot[k] = { a, b, D: Math.round(one * 2 + dl), dl: Math.round(dl), t0 };
+          el("m-attr-anim", { attr: ATTR[k], start: r3(a), end: r3(b), duration: mot[k].D, loop: "true", "ping-pong": "true", "ping-pong-delay": mot[k].dl, easing: "easeInOutSine", "start-time": t0 }, p.gm); };
+        let yb = rand(RG.ylo, RG.yhi); if (Math.abs(yb - p.oy) < 2.5) yb = p.oy > (RG.ylo + RG.yhi) / 2 ? RG.ylo + R0() * 1.5 : RG.yhi - R0() * 1.5;
+        // (slower than one stretch used to be, with longer rests at the ends: all three run at once now, so this keeps about the same amount of
+        // movement as before - easy to land on, like the old wandering)
+        axis("oy", yb, rand(0.9, 1.6), 2000, 5000);
+        axis("ox", rand(-RG.wt, RG.wt), rand(0.3, 0.55), 1500, 4000);
+        axis("oz", rand(-RG.wr, RG.wr), rand(0.3, 0.55), 1500, 4000);
+        const old = p.gm._gl && p.gm._gl.y; if (old) { cancel(old.h); old.a.remove(); p.gm._gl.y = null; }      // (the rise's glide: the loop takes over from where it stopped)
+        p.mot = mot; p.leg = null;
+      }
       function rise(t) {
         R.risen = true;
         R.plats.forEach((p, i) => { unmark(p, "safe"); if (p.gone) return; const to = rand(p.RG.up[0], p.RG.up[1]), dur = Math.max(1200, (to - p.oy) / RISE_V * 1000), t0 = t + 400 + (i % 6) * 120;
@@ -803,8 +827,15 @@
       // your platform, the icicle hangs above it, the beam charges in her palm - get off before it comes down.
       const Lf = (ms, f) => later(Math.max(0, ms), () => { if (R && R.ph === "fight") f(); });
       const W2B = (c) => [c[0] / BS, c[1] / BS, c[2] / BS];
-      function handTo(h, c, ms, ease) { const b = W2B(c); ["x", "y", "z"].forEach((ax, j) => tween(h.g, ax, +h.g.getAttribute(ax), b[j], Math.max(60, ms), ease || "easeInOutSine")); }
-      function handHome(h, ms) { ["x", "y", "z"].forEach((ax, j) => tween(h.g, ax, +h.g.getAttribute(ax), h.home[j], ms || 1500, "easeInOutSine")); }
+      function handTo(h, c, ms, ease) { const b = W2B(c); ms = Math.max(60, ms); ["x", "y", "z"].forEach((ax, j) => tween(h.g, ax, +h.g.getAttribute(ax), b[j], ms, ease || "easeInOutSine")); h.n = (h.n || 0) + 3; h.busy = Math.max(h.busy || 0, now() + ms); }
+      function handHome(h, ms) { ms = ms || 1500; ["x", "y", "z"].forEach((ax, j) => tween(h.g, ax, +h.g.getAttribute(ax), h.home[j], ms, "easeInOutSine")); h.n = (h.n || 0) + 3; h.busy = Math.max(h.busy || 0, now() + ms); }
+      // FRAME RATE: every move of her hand is a new animation on the hand's group, and they keep costing frames until that group is deleted (your Ride
+      // Lab tests). So once a hand has made ~15 moves and is resting at home, it gets a fresh group: the hand moves over into it, the old group goes.
+      function freshHand(h) {
+        const t = now(); if ((h.n || 0) < 45 || t < (h.busy || 0) + 1500 || h.vuln > t || h.on.size) return;
+        const g = el("m-group", { x: h.g.getAttribute("x"), y: h.g.getAttribute("y"), z: h.g.getAttribute("z") }, h.g.parentNode);
+        g.appendChild(h.bob); h.g.remove(); h.g = g; h.n = 0;
+      }
       const handW = (h) => [+h.g.getAttribute("x") * BS, +h.g.getAttribute("y") * BS, +h.g.getAttribute("z") * BS];
       function pose(attr, to, ms, ease) { tween(R.pose, attr, +(R.pose.getAttribute(attr) || (attr === "y" ? BODY_Y : 0)), to, ms, ease || "easeInOutSine"); }
       function burst(c, s, sound) {
@@ -1014,7 +1045,7 @@
         R.plats.forEach((p) => {
           if (p.leg && t >= p.leg.t0 + p.leg.dur) { p[p.leg.k] = p.leg.to; p.leg = null; p.pause = Math.max(p.hold || 0, t + rand(500, 3200) / (d.speed * stageMul())); }
           if (p.gone) { if (fight && t >= p.back && !R.nova && !R.storm) regen(p); return; }
-          if (!p.leg && t >= p.pause && fight && !p.warn && !(p.safe && R.nova)) nextLeg(p, t);
+          if (!p.mot && !p.leg && t >= p.pause && fight) startLoop(p, t);
           if (p.warn && t >= p.warn.at) { if (p.warn.swipe) { unmark(p, "warn"); knock(p); } else shatter(p, 0, true); }
           p.on.forEach((at, id) => { const q = R.P.get(id); if (!q || q.last !== p.on) p.on.delete(id); });
         });
@@ -1042,6 +1073,7 @@
         R.cells.forEach((c) => { let k = 0; const by = [];
           c.roof.forEach((at, id) => { const r = R.P.get(id); if (r && r.st === "in" && r.last === c.roof) { k++; by.push(r); } else if (!r || r.last !== c.roof) c.roof.delete(id); });
           c.thaw = k ? c.thaw + 250 * Math.min(k, 3) : Math.max(0, c.thaw - 125); if (c.thaw >= THAW_MS) thaw(c.q, by, false); });
+        if (R.hands) R.hands.forEach(freshHand);
         if (R.frz.length && t - (R.frzAt || 0) > 2500) { R.frzAt = t; const F = R.frz; R.frz = []; let up = 0; R.P.forEach((q) => { if (q.st === "in") up++; });      // (frozen players, told in batches)
           call("frozen", F.length + " FROZEN", ids(F) + (F.length > 1 ? " are" : " is") + " frozen - " + up + " still up. Land on a frozen friend's gold roof for 2 s to free them.", 1, 4500); }
         if (R.mus && R.mus.follow && (R.tickN = (R.tickN || 0) + 1) % 3 === 0) followEars(t);      // (every 0.75 s)
