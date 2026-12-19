@@ -552,17 +552,27 @@
       function dropCell(q) { const c = q.cell; if (!c) return; c.g.remove(); R.cells.delete(c); if (c.p && c.p.cells) c.p.cells.delete(c); q.cell = null; }
       function thaw(q, by, quiet) {
         if (q.st !== "dead") return; const c = q.cell, t = now(); q.st = "in"; q.grace = t + GRACE_MS;
-        if (c && !c.p && !quiet) lift(c.x, c.z);                        // on the floor: an ice lift carries them (and their rescuers) back up
-        dropCell(q);
-        (by || []).forEach((r) => { r.rescues++; r.grace = Math.max(r.grace, t + 6000); });
+        let safe = 6000;
+        if (c && !c.p && !quiet) { safe = lift(c.x, c.z, c.y) + 7000; q.grace = t + safe; }   // on the floor or in mid-air: an ice lift catches them (and their rescuers) right where
+        dropCell(q);                                                                          // they stand and carries them up to the side of the nearest platform
+        (by || []).forEach((r) => { r.rescues++; r.grace = Math.max(r.grace, t + safe); });
         if (!quiet) sfx("df_crack.mp3", 0.6);
       }
-      function lift(x, z) {
-        const g = el("m-group", { x, y: 0.0, z, sx: 1.3, sy: 1.3, sz: 1.3 }, R.G); model("icr_perch", {}, g);
-        const pad = PAD({ y: -0.11, width: 3.3, height: 0.3, depth: 3.3 }, g, PAD_MS);
+      function lift(x, z, y0) {                       // returns how long the ride takes
+        y0 = y0 || 0; const t = now(); let best = null, bd = 1e9;
+        R.plats.forEach((p) => { if (p.gone) return; const c = ppos(p, t), d = Math.hypot(c[0] - x, c[2] - z); if (d < bd) { bd = d; best = p; } });
+        let tx = x, ty = Math.max(y0, 10.5), tz = z;
+        if (best) { const tEnd = best.leg ? Math.max(t, best.leg.t0 + best.leg.dur) : t; best.pause = Math.max(best.pause, tEnd + 14000);     // it holds still (after its current move) while the lift docks
+          const c = ppos(best, tEnd + 1); let ux = x - c[0], uz = z - c[2], d = Math.hypot(ux, uz);
+          if (d < 0.5) { const rr = Math.hypot(c[0], c[2]) || 1; ux = c[0] / rr; uz = c[2] / rr; } else { ux /= d; uz /= d; }       // (right under it: go out the far side)
+          tx = c[0] + ux * (best.hw + 3.2); tz = c[2] + uz * (best.hw + 3.2); ty = c[1] + 0.5; }       // always beside it, a step above its top - never rising up through it
+        const dur = clamp(Math.hypot(tx - x, ty - y0, tz - z) / 3.2 * 1000, 2500, 8000);
+        const g = el("m-group", { x: r3(x), y: r3(y0), z: r3(z), sx: 1.8, sy: 1.8, sz: 1.8 }, R.G); model("icr_perch", {}, g); g._dock = best;
+        const pad = PAD({ y: -0.11 / 1.8, width: 2.75, height: 0.17, depth: 2.75 }, g, PAD_MS);               // 4.95 m square: catches the rescuers on the roof too
         listen(pad, (k, id) => { if (k !== "end") { const q = player(id); q.plat = -3; q.platAt = now(); q.surf = null; } });
-        glide(g, "y", 0.0, 10.5, 5000, "easeInOutSine");
-        later(13000, () => { tween(g, "sx", 1.3, 0.02, 900, "easeInQuad"); tween(g, "sz", 1.3, 0.02, 900, "easeInQuad"); later(950, () => g.remove()); });
+        later(400, () => { if (!g.parentNode) return; glide(g, "y", y0, ty, dur, "easeInOutSine"); glide(g, "x", x, tx, dur, "easeInOutSine"); glide(g, "z", z, tz, dur, "easeInOutSine"); });
+        later(400 + dur + 9000, () => { tween(g, "sx", 1.8, 0.02, 900, "easeInQuad"); tween(g, "sz", 1.8, 0.02, 900, "easeInQuad"); later(950, () => g.remove()); });
+        return 400 + dur;
       }
       function reviveAll(by) {
         const t = now(); let n = 0;
