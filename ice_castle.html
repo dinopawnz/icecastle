@@ -421,7 +421,8 @@
         bedHold(true);                                 // the castle's music goes quiet while the raid's plays
         if (MUS.mode === "bed") {                      // EXACTLY AS GRAVITY WELL'S MUSIC BED: plain looping speakers, one high over her and six round the arena,
           M.vmode = true; M.follow = true;               // + (as Gravity Well's SONG, mode "follow") a personal speaker over every player, wherever they are on the map
-          M.spk = [[0, 26, 0]].map(([x, y, z]) => el("m-audio", { src: url(SONG_FILE), x, y, z, loop: "true", volume: musVol(), "start-time": M.t0 }, M.g));
+          M.spk = [[0, 26, 0], [0, 14, 66], [66, 14, 0], [0, 14, -66], [-66, 14, 0]].map(([x, y, z]) =>      // one over her + backups on all four sides of the arena
+             el("m-audio", { src: url(SONG_FILE), x, y, z, loop: "true", volume: musVol(), "start-time": M.t0 }, M.g));
           followEars(now()); return;
         }
         if (MUS.mode === "video") {                    // AS GRAVITY WELL DOES IT (its standard mode): the song is the soundtrack of one tiny black video hidden high over
