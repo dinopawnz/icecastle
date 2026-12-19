@@ -880,7 +880,7 @@
         R.P.forEach((q) => { if (q.st !== "in" || q.surf || q.last || q.plat >= 0 || q.plat === -2) return; const p = R.pos && R.pos.get(q.id), x = p ? p[0] : q.x, y = p ? p[1] : q.y, z = p ? p[2] : q.z; if (y > 1.5) return;
           let L = docks.find((d) => Math.hypot(d.x - x, d.z - z) < 2.2); if (!L) { L = { x, z, dur: lift(x, z, 0) }; docks.push(L); } q.grace = t + L.dur + 7000; });
         R.tabs.forEach(([g, a]) => { const [x, z] = polar(a, TAB_R); tween(g, "x", +g.getAttribute("x"), x, 2500); tween(g, "z", +g.getAttribute("z"), z, 2500); });
-        R.n = n; R.ph = "fight"; R.fightAt = t; R.armed = true; musicOn();      // the song starts the moment the countdown ends and the fight begins R.hpMax = R.hp = Math.max(12, Math.round(Math.max(n, 4) * D().hp)); lifeBar();
+        R.n = n; R.ph = "fight"; R.fightAt = t; R.armed = true; musicOn(); R.hpMax = R.hp = Math.max(12, Math.round(Math.max(n, 4) * D().hp)); lifeBar();
         R.nLances = clamp(Math.round(n / 12 * D().lit) + 1, 2, 8); for (let i = 0; i < R.nLances; i++) lightLance();
         R.nextAtk = t + 8000; R.nextWisp = t + 25000; R.nextNova = t + D().nova * 750; R.nextBeacon = t + D().beacon * 1000; R.storms = D().storms;
         banner("fight"); sfx("df_go.mp3");
