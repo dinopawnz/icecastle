@@ -453,25 +453,29 @@
         on(pr, "positionenter", onP); on(pr, "positionmove", onP);
         on(pr, "positionleave", (e) => { const d = e.detail || {}; if (R !== RR) return; R.pos.delete(d.connectionId); if (R.mus) earDrop(R.mus, d.connectionId); });
       }
-      function earAt(M, id, x, y, z, par) {            // par: the group it sits in - a player's own platform (so it rides along exactly, like the crowns), else the arena
-        if (M.vmode && !M.follow) return; par = par || M.g;
+      function earAt(M, id, x, y, z) {
+        // ONE speaker per player for the whole raid, only ever moved - never re-made: every new speaker makes the player's game load and start the
+        // whole song again, and making one each time somebody changed platform dragged the frame rate down further and further
+        if (M.vmode && !M.follow) return;
         let a = M.ears.get(id); const r = (v) => Math.round(v * 100) / 100;
-        if (a && (a._par !== par || !a.parentNode)) { a.remove(); a = null; }
-        if (!a) { const n = el("m-audio", { src: url(SONG_FILE), x: r(x), y: r(y), z: r(z), loop: "true", volume: musVol(), "start-time": M.t0, "visible-to": String(id) }, par); n._p = [x, y, z]; n._par = par; M.ears.set(id, n); return; }
+        if (a && !a.parentNode) { M.ears.delete(id); a = null; }
+        if (!a) { const n = el("m-audio", { src: url(SONG_FILE), x: r(x), y: r(y), z: r(z), loop: "true", volume: musVol(), "start-time": M.t0, "visible-to": String(id) }, M.g); n._p = [x, y, z]; M.ears.set(id, n); return; }
         const o = a._p; if (Math.hypot(x - o[0], y - o[1], z - o[2]) > 4) { a.setAttribute("x", r(x)); a.setAttribute("y", r(y)); a.setAttribute("z", r(z)); a._p = [x, y, z]; }
       }
       function followEars(t) {                         // each player's speaker sits 3 m over where the game last saw them: a platform (riding it), a cell, the floor, a lift
         const M = R && R.mus; if (!M || !M.follow) return; const seen = new Set();
         R.P.forEach((q) => { if (REMOTES.has(q.id) || !q.seen) return; seen.add(q.id);
-          if (q.cell && q.cell.p && !q.cell.p.gone) return earAt(M, q.id, q.cell.x, 3, q.cell.z, q.cell.p.gm);           // frozen in a cell on a platform: rides it
-          const S = crownSpot(q); if (S) return earAt(M, q.id, S.x, S.y + 0.3, S.z, S.par === R.G ? M.g : S.par);      // where their own pad last felt them
-          if (q.cell) earAt(M, q.id, q.cell.x, (q.cell.y || 0) + 3, q.cell.z); });
+          let w;                                                     // where their own pad last felt them (on a platform: that spot, carried along with it)
+          if (q.cell) w = q.cell.p && !q.cell.p.gone ? ppos(q.cell.p, t, q.cell.x, q.cell.z) : [q.cell.x, q.cell.y || 0, q.cell.z];
+          else if (q.posSrc && !q.posSrc.gone && q.last === q.posSrc.on) w = ppos(q.posSrc, t, q.lx || 0, q.lz || 0);
+          else if (typeof q.x === "number") w = [q.x, q.y || 0, q.z]; else return;
+          earAt(M, q.id, w[0], w[1] + 3, w[2]); });
         (R.pos || new Map()).forEach((p, id) => { if (!seen.has(id) && !REMOTES.has(id)) earAt(M, id, p[0], p[1] + 3, p[2]); });
       }
       function earDrop(M, id) { const a = M && M.ears.get(id); if (a) { a.remove(); M.ears.delete(id); } }
       function musicOff(fadeMs) {                     // fade out (or cut at once with 0) and take every speaker away
         if (!R || !R.mus) return; const M = R.mus; R.mus = null;
-        const gone = () => { M.ears.forEach((a) => a.remove()); M.g.remove(); };
+        const gone = () => M.g.remove();
         if (!fadeMs) { gone(); return; }
         for (let i = 1; i <= 8; i++) later(fadeMs * i / 8, () => { const v = String(Math.round(MUS.pct / 100 * (1 - i / 8) * 1000) / 1000); M.ears.forEach((a) => a.setAttribute("volume", v)); (M.spk || []).forEach((a) => a.setAttribute("volume", v)); if (M.v) M.v.setAttribute("volume", v); });
         later(fadeMs + 150, gone);
