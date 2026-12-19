@@ -1,4 +1,4 @@
-# The Ice Castle (OtherGames, Otherside MML) - model files, v8 (boarding, boss moves, gentler stairs, Royal Bath, blue ice)
+# The Ice Castle (OtherGames, Otherside MML) - model files, v9 (runnable stairs: ramps above the carpet; new auroras)
 
 Every file in this folder lives at the ROOT of the public GitHub repo `dinopawnz/icecastle`, branch `main`.
 `ice_castle.html` loads them from https://raw.githubusercontent.com/dinopawnz/icecastle/main/
