@@ -539,7 +539,7 @@
         model("icr_plat_" + p.kind, {}, vis);
         const grow = () => { if (vis.parentNode) tween(vis, "sy", 0.03, 1, 600, "easeOutBack"); };
         if (appearAt && appearAt > now()) later(appearAt - now(), grow); else grow();
-        p.pad = PAD({ y: -0.14, width: p.hw * 1.9, height: 0.4, depth: p.hw * 1.9 }, p.gm, PAD_MS);
+        p.pad = PAD({ y: -0.03, width: p.hw * 1.9, height: 0.4, depth: p.hw * 1.9 }, p.gm, PAD_MS);      // (its top is 17 cm up: you stand just over the warning sigil, never on it)
         listen(p.pad, (k, id, P) => onPlat(p, k, id, P));
       }
       function rules(want) {
@@ -666,8 +666,8 @@
       function mark(p, at, kind) {                  // "warn": this platform is about to be hit (invisible - her attack itself is the warning)
         if (p.gone || p[kind]) return; p[kind] = { m: null, at };                    // no coloured tile: the warning is her fist / the icicle above it...
         if (kind !== "warn") return;                                                 // ...and its SHADOW: a dark patch with a glowing rim grows on the platform until the blow lands
-        const ms = Math.max(400, at - now()), g = el("m-group", { y: 0.03, sx: p.hw * 0.3, sy: 1, sz: p.hw * 0.3 }, p.gm), sp = el("m-group", { ry: Math.round(R0() * 360) }, g);
-        model("icr_shadow", {}, sp);              // (flat on the floor and NOT spinning: a spinning sigil under your feet turned and dragged players in Otherside)                               // a frost sigil that spins and spreads until the blow lands
+        const ms = Math.max(400, at - now()), g = el("m-group", { y: 0.12, sx: p.hw * 0.3, sy: 1, sz: p.hw * 0.3 }, p.gm), sp = el("m-group", {}, g);
+        anim(sp, "ry", 0, 360, 2400); model("icr_shadow", {}, sp);      // the spinning frost sigil, as before - now just UNDER the platform's pad, so it can't turn or drag anyone standing on it                               // a frost sigil that spins and spreads until the blow lands
         tween(g, "sx", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); tween(g, "sz", p.hw * 0.3, p.hw * 0.74, ms, "easeInQuad"); p[kind].m = g;
         later(ms + 4000, () => { if (g.parentNode) g.remove(); });
       }
