@@ -175,7 +175,7 @@
   function buildWorld() {
     let seed = 2026; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const NOTE_HOOKS = [];                 // a future game can listen to the instruments: (kind, instrument #, midi / string #, connectionId, [x,y,z,ry])
-    const S = { lite: false, sky: SKY, snow: SNOW_ON, lift: false, wind: false, chime: false, seal: false };      // lift = touring by itself; sounds start OFF
+    const S = { lite: false, sky: SKY, snow: SNOW_ON, lift: false, wind: false, chime: false, seal: false, music: true, mvol: 60 };      // lift = touring by itself; sounds start OFF
 
     // ---------------------------------------------------------------- THE CASTLE (static). "ic_x" = solid (walls, floors, stairs,
     // furniture: its own mesh is the collision), "ic_x_d" = decoration you can walk through (icicles, chandeliers, crystals)
@@ -246,6 +246,18 @@
     const WIND = el("m-group", {});
     [[0, 6, 90], [-70, 20, -30], [70, 20, -30]].forEach(([x, y, z], i) => el("m-audio", { src: url("df_wind.mp3"), x, y, z, loop: "true", volume: 0.3, "start-time": -i * 7000 }, WIND));
     if (!S.wind) WIND.remove();
+
+    // ---------------------------------------------------------------- MUSIC - done exactly like Gravity Well's music bed: plain looping speakers set round the
+    // castle (no "visible-to", no player tracking), all started together so they stay in time. Everyone near any part of the castle hears it.
+    // During the raid these go quiet and the raid's own speakers (round the arena) play instead.
+    const BED_FILE = "ic_raid_song.mp3", BED = el("m-group", {}); BED.remove(); let BED_HOLD = false;
+    const BED_PTS = [[0, 38, 0], [0, 30, 0], [0, 18, 0], [0, 60, 0], [0, 17, 40], [-26, 8, 66], [26, 8, 66], [0, 8, 75], [-45, 12, 0], [45, 12, 0], [0, 12, -45]];
+    const bedVol = () => String(Math.round(S.mvol / 100 * 1000) / 1000);
+    function bedOn() { while (BED.firstChild) BED.firstChild.remove(); const t0 = Math.round(now());
+      BED_PTS.forEach(([x, y, z]) => el("m-audio", { src: url(BED_FILE), x, y, z, loop: "true", volume: bedVol(), "start-time": t0 }, BED)); if (!BED.parentNode) WORLD.appendChild(BED); }
+    function bedOff() { if (BED.parentNode) BED.remove(); while (BED.firstChild) BED.firstChild.remove(); }
+    const bedHold = (h) => { BED_HOLD = h; if (h) bedOff(); else if (S.music && !BED.parentNode) bedOn(); };
+    if (S.music) bedOn();
 
     // ---------------------------------------------------------------- THE SNOWFLAKE LIFT: the hall's medallion carries players up the
     // shaft (a solid model moved only by animations). It NEVER moves by itself and players cannot operate it: only the host does,
@@ -401,11 +413,16 @@
       // ---------------------------------------------------------------- the raid's song (as Gravity Well's FOLLOW music): when the raid starts, every
       // player in the game gets a personal speaker, "visible-to" them alone (nobody else even loads it), kept a few metres over their head wherever
       // they go - boarding, on a platform, gliding, frozen in a cell, or watching from the ground. A position probe 400 m wide finds everyone.
-      const SONG_FILE = "ic_raid_song.mp3", SONG_VIDEO = "https://cdn.jsdelivr.net/gh/dinopawnz/icecastle@main/ic_raid_song2.mp4", SONG_MS = 164800, MUS = { on: true, pct: 100, tok: 0, mode: "video" };
+      const SONG_FILE = "ic_raid_song.mp3", SONG_VIDEO = "https://cdn.jsdelivr.net/gh/dinopawnz/icecastle@main/ic_raid_song2.mp4", SONG_MS = 164800, MUS = { on: true, pct: 100, tok: 0, mode: "bed" };
       const musVol = () => String(Math.round(MUS.pct / 100 * 1000) / 1000);
       function musicOn() {
         musicOff(0); if (!R || !MUS.on) return;
         const M = R.mus = { g: el("m-group", {}, R.G), ears: new Map(), t0: Math.round(now()), tok: ++MUS.tok, v: null };
+        bedHold(true);                                 // the castle's music goes quiet while the raid's plays
+        if (MUS.mode === "bed") {                      // EXACTLY AS GRAVITY WELL'S MUSIC BED: plain looping speakers, one high over her and six round the arena,
+          M.vmode = true; M.spk = [[0, 26, 0], ...[0, 60, 120, 180, 240, 300].map((a) => { const [x, z] = polar(a, 66); return [x, 14, z]; })]      // all started together
+            .map(([x, y, z]) => el("m-audio", { src: url(SONG_FILE), x, y, z, loop: "true", volume: musVol(), "start-time": M.t0 }, M.g)); return;
+        }
         if (MUS.mode === "video") {                    // AS GRAVITY WELL DOES IT (its standard mode): the song is the soundtrack of one tiny black video hidden high over
           // the arena. Otherside plays a video's sound as media audio, not as a sound out in the world, so everybody hears it the same wherever they are -
           // on a platform, flying, falling, frozen in a cell or watching from the hall. Served by jsDelivr, like Gravity Well's.
@@ -434,14 +451,14 @@
       function musicOff(fadeMs) {                     // fade out (or cut at once with 0) and take every speaker away
         if (!R || !R.mus) return; const M = R.mus; R.mus = null;
         if (!fadeMs) { M.g.remove(); return; }
-        for (let i = 1; i <= 8; i++) later(fadeMs * i / 8, () => { const v = String(Math.round(MUS.pct / 100 * (1 - i / 8) * 1000) / 1000); M.ears.forEach((a) => a.setAttribute("volume", v)); if (M.v) M.v.setAttribute("volume", v); });
+        for (let i = 1; i <= 8; i++) later(fadeMs * i / 8, () => { const v = String(Math.round(MUS.pct / 100 * (1 - i / 8) * 1000) / 1000); M.ears.forEach((a) => a.setAttribute("volume", v)); (M.spk || []).forEach((a) => a.setAttribute("volume", v)); if (M.v) M.v.setAttribute("volume", v); });
         later(fadeMs + 150, () => M.g.remove());
       }
       function musicCmd(b, c) {
         if (b === "on" || b === "off") { MUS.on = b === "on"; if (R && R.ph !== "folding" && R.ph !== "stopping") { if (MUS.on && !R.mus) musicOn(); if (!MUS.on) musicOff(1500); } return "RAID MUSIC " + (MUS.on ? "ON" : "OFF"); }
         if (b === "up" || b === "down" || b === "vol") { MUS.pct = clamp(b === "vol" ? (+c || 0) : MUS.pct + (b === "up" ? 10 : -10), 0, 150);
-          if (R && R.mus) { R.mus.ears.forEach((a) => a.setAttribute("volume", musVol())); if (R.mus.v) R.mus.v.setAttribute("volume", musVol()); } return "RAID MUSIC VOLUME " + MUS.pct + "%"; }
-        if (b === "video" || b === "follow") { MUS.mode = b; if (R && R.mus) musicOn(); return "RAID MUSIC MODE: " + (b === "video" ? "VIDEO (EVERYONE HEARS IT EVERYWHERE)" : "FOLLOW (A SPEAKER OVER EACH PLAYER)"); }
+          if (R && R.mus) { R.mus.ears.forEach((a) => a.setAttribute("volume", musVol())); (R.mus.spk || []).forEach((a) => a.setAttribute("volume", musVol())); if (R.mus.v) R.mus.v.setAttribute("volume", musVol()); } return "RAID MUSIC VOLUME " + MUS.pct + "%"; }
+        if (b === "video" || b === "follow" || b === "bed") { MUS.mode = b; if (R && R.mus) musicOn(); return "RAID MUSIC MODE: " + (b === "video" ? "VIDEO (EVERYONE HEARS IT EVERYWHERE)" : "FOLLOW (A SPEAKER OVER EACH PLAYER)"); }
         return "RAID MUSIC: on / off / up / down / vol <0-150> - NOW " + (MUS.on ? "ON" : "OFF") + " AT " + MUS.pct + "%";
       }
 
@@ -519,7 +536,7 @@
       }
       function cleanup(quick) {
         if (!R) return; const G = R.G, hid = R.hidden, ms = quick ? 5000 : 9000;
-        cancel(R.tk); R.ph = "folding"; musicOff(quick ? 2500 : 5000);
+        cancel(R.tk); R.ph = "folding"; musicOff(quick ? 2500 : 5000); later((quick ? 2500 : 5000) + 300, () => bedHold(false));      // the castle's music comes back
         R.plats.forEach((p) => { if (p.vis && p.vis.parentNode) tween(p.vis, "sy", 1, 0.02, 700, "easeInQuad"); });
         if (R.spikes) tween(R.spikes, "sy", 1, 0.02, 1200, "easeInQuad");
         tween(R.arena, "sx", 1, 0.22, ms * 0.7, "easeInOutCubic"); tween(R.arena, "sz", 1, 0.22, ms * 0.7, "easeInOutCubic");
@@ -973,6 +990,9 @@
       if (cmd === "refresh") { const p = WORLD.parentNode, nx = WORLD.nextSibling; WORLD.remove(); if (nx && nx.parentNode === p) p.insertBefore(WORLD, nx); else p.appendChild(WORLD); return "REFRESHED - THE CASTLE IS RE-SENT TO EVERYONE"; }
       if (cmd === "sky") { S.sky = onoff(parts, S.sky); skyOn(S.sky); return "SKY " + (S.sky ? "ON - THE FROZEN NIGHT AND ITS AURORAS" : "OFF - THE WORLD'S OWN SKY"); }
       if (cmd === "snow") { S.snow = onoff(parts, S.snow); if (S.snow && !LITE_SET.includes(SNOW)) LITE_SET.push(SNOW); if (S.snow && !SNOW.parentNode && !S.lite) WORLD.appendChild(SNOW); else if (!S.snow && SNOW.parentNode) SNOW.remove(); return "SNOWFALL " + (S.snow ? "ON" : "OFF"); }
+      if (cmd === "music") { const a = String(parts[1] || "").toLowerCase();
+        if (a === "up" || a === "down") { S.mvol = Math.max(0, Math.min(150, S.mvol + (a === "up" ? 10 : -10))); BED.children && Array.from(BED.children).forEach((n) => n.setAttribute("volume", bedVol())); return "CASTLE MUSIC VOLUME " + S.mvol + "%"; }
+        S.music = onoff(parts, S.music); if (S.music && !BED_HOLD) bedOn(); else if (!S.music) bedOff(); return "CASTLE MUSIC " + (S.music ? "ON" : "OFF") + (BED_HOLD ? " (THE RAID'S MUSIC IS PLAYING NOW)" : ""); }
       if (cmd === "wind") { S.wind = onoff(parts, S.wind); if (S.wind && !WIND.parentNode) WORLD.appendChild(WIND); else if (!S.wind && WIND.parentNode) WIND.remove(); return "WIND " + (S.wind ? "ON" : "OFF"); }
       if (cmd === "lift") {
         const a = String(parts[1] || "").toLowerCase(), n = Number(a);
@@ -985,7 +1005,7 @@
       if (cmd === "chime") { S.chime = onoff(parts, S.chime); return "LIFT CHIME " + (S.chime ? "ON" : "OFF"); }
       return null;
     }
-    const state = () => ({ ph: "open", lite: S.lite, sky: S.sky, snow: S.snow, lift: S.lift, liftFloor: li + 1, liftMoving: lMoving, wind: S.wind, chime: S.chime, seal: S.seal, floors: STOPS.length, raid: RAID.state(), pianos: INSTR.pianos.length, harps: INSTR.harps.length });
+    const state = () => ({ ph: "open", lite: S.lite, sky: S.sky, snow: S.snow, lift: S.lift, liftFloor: li + 1, liftMoving: lMoving, wind: S.wind, music: S.music, mvol: S.mvol, chime: S.chime, seal: S.seal, floors: STOPS.length, raid: RAID.state(), pianos: INSTR.pianos.length, harps: INSTR.harps.length });
     return { command, state, hooks: NOTE_HOOKS };
   }
 })();

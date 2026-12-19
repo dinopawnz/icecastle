@@ -559,6 +559,7 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
       ui.snowB = R.btn(g, "SNOWFALL", "", () => R.say("snow " + (ui.snow ? "off" : "on")),
         { cls: "b-sky", confirm: () => (ui.snow ? "" : "Snowfall adds about 104,000 triangles, which takes the castle over 1,000,000 while it is on. Turn it on anyway?") });
       ui.windB = R.btn(g, "WIND SOUND", "", () => R.say("wind " + (ui.wind ? "off" : "on")), { cls: "b-sky" });
+      ui.musicB = R.btn(g, "CASTLE MUSIC", "", () => R.say("music " + (ui.music ? "off" : "on")), { cls: "b-sky" });
       R.note(p, [{ b: "NIGHT SKY" }, " puts the castle's own frozen night dome and auroras over the build (about 19,000 triangles) - leave it off in a biome with a good sky. ",
         { b: "SNOWFALL" }, " is heavy: with it on the castle is above the 1,000,000 triangle mark. ", { b: "WIND SOUND" }, " is a looping cold wind around the plinth and the terraces - it starts OFF."]);
 
@@ -585,7 +586,7 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
     },
     render(R) {
       const G = R.data.game; if (!G) return;
-      ui.built = !!G.built; ui.lite = !!G.lite; ui.sky = !!G.sky; ui.snow = !!G.snow; ui.wind = !!G.wind; ui.lift = !!G.lift; ui.chime = !!G.chime; ui.seal = !!G.seal;
+      ui.built = !!G.built; ui.lite = !!G.lite; ui.sky = !!G.sky; ui.snow = !!G.snow; ui.wind = !!G.wind; ui.music = !!G.music; ui.lift = !!G.lift; ui.chime = !!G.chime; ui.seal = !!G.seal;
       setText(ui.buildB.lab, G.built ? "LIVE BUILD: ON" : "LIVE BUILD: OFF");
       setText(ui.buildB.sub, G.built ? "press to fold it back into the ice crystal" : "raise the whole castle");
       ui.buildB.classList.toggle("build-on", !!G.built); ui.buildB.classList.toggle("build-off", !G.built);
@@ -618,6 +619,7 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
       setText(ui.sealB.lab, G.seal ? "CAGE: SHUT" : "CAGE: OPEN"); setText(ui.sealB.sub, G.seal ? "doors, lift shaft and stair are frozen shut - press to melt" : "press to shut everyone inside the Great Hall"); R.lit(ui.sealB, !!G.seal);
       setText(ui.skyB.lab, G.sky ? "NIGHT SKY: ON" : "NIGHT SKY: OFF"); setText(ui.skyB.sub, G.sky ? "the castle's own night + auroras" : "using the world's sky"); R.lit(ui.skyB, !!G.sky);
       setText(ui.snowB.lab, G.snow ? "SNOWFALL: ON" : "SNOWFALL: OFF"); setText(ui.snowB.sub, G.snow ? "heavy - over the triangle mark" : "off keeps the castle under 1,000,000"); R.lit(ui.snowB, !!G.snow);
+      setText(ui.musicB.lab, G.music ? "CASTLE MUSIC: ON" : "CASTLE MUSIC: OFF"); setText(ui.musicB.sub, G.music ? "Carol of the Bells round the castle" : "silent"); R.lit(ui.musicB, !!G.music);
       setText(ui.windB.lab, G.wind ? "WIND SOUND: ON" : "WIND SOUND: OFF"); setText(ui.windB.sub, G.wind ? "cold wind round the castle" : "silent"); R.lit(ui.windB, !!G.wind);
       setText(ui.liteB.lab, G.lite ? "LITE MODE: ON" : "LITE MODE: OFF"); R.lit(ui.liteB, !!G.lite);
     },
