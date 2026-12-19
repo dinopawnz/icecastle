@@ -91,6 +91,18 @@ select.mini { padding: 3px 4px; }
 .log p { margin: 0 0 3px; } .log .bad { color: var(--danger); } .log .ok { color: var(--ink); }
 .sayrow { display: flex; gap: 8px; } .sayrow input { flex: 1; font: inherit; background: var(--well); color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: 9px 11px; min-width: 0; }
 .locked main .needs { opacity: .5; }
+.callout { position: sticky; top: 0; z-index: 5; margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #0c1e3a; border: 2px solid #2a5a8a; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.callout .ch { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.callout .hd { font-family: "Bebas Neue", Impact, sans-serif; font-size: 40px; line-height: 1; letter-spacing: .04em; color: #fff; }
+.callout .cd { font-family: "Bebas Neue", Impact, sans-serif; font-size: 40px; line-height: 1; color: var(--gold); margin-left: auto; }
+.callout .say { margin-top: 6px; font-size: 19px; font-weight: 600; color: var(--ink); }
+.callout .lbl { font-size: 12px; font-weight: 700; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.callout.p2 { background: #3a1418; border-color: #ff6a5a; } .callout.p3, .callout.p4 { background: #4a0f14; border-color: #ff3a3a; } .callout.gold { background: #3a2c08; border-color: var(--gold); }
+.callout.p5 { background: #3a2c08; border-color: var(--gold); } .callout.calm { opacity: .75; }
+.callout.flash { animation: cflash .9s ease-out; } @keyframes cflash { 0% { transform: scale(1.03); filter: brightness(1.8); } 100% { transform: none; filter: none; } }
+.feed { margin-top: 8px; max-height: 180px; overflow-y: auto; font-size: 15px; }
+.feed p { margin: 0; padding: 3px 0; border-top: 1px solid rgba(255,255,255,.06); color: var(--muted); }
+.feed p b { color: var(--ink); margin-right: 6px; } .feed p.hi b { color: #ff8a7a; } .feed p.gd b { color: var(--gold); } .feed .tt { display: inline-block; min-width: 42px; font-variant-numeric: tabular-nums; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .btn, .bar b { transition: none; } }
 
 :root { --bg: #040a16; --panel: #0a1730; --edge: #1d3f6e; --gold: #ffe08a; --ink: #f0f8ff; --muted: #9fbbd8; --sky: #9be8ff; --safe: #7ef0c8; --danger: #ff6a5a;
@@ -494,6 +506,10 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
 
       // ---- THE RAID
       p = R.panel(R.left, "The raid - the Crystal Empress", "the top of the castle opens into a 116 m arena of flying platforms");
+      // CALL IT: what is happening right now and what to tell the players (stays at the top of the screen while you scroll); the feed below keeps the last few
+      ui.cBox = h("div", { class: "callout calm" }); ui.cHd = h("span", { class: "hd", text: "NO RAID" }); ui.cCd = h("span", { class: "cd" });
+      ui.cSay = h("div", { class: "say", text: "Start the raid and this tells you what she is doing, as it happens." }); ui.cFeed = h("div", { class: "feed" });
+      ui.cBox.append(h("div", { class: "lbl", text: "Call it - happening now" }), h("div", { class: "ch" }, ui.cHd, ui.cCd), ui.cSay, ui.cFeed); R.left.insertBefore(ui.cBox, p);
       ui.rChip = h("span", { class: "chip" }); ui.rBig = h("span", { class: "big" }); ui.rWhat = h("span", { class: "note", style: { margin: 0 } });
       p.append(h("div", { class: "statusline" }, ui.rChip, ui.rBig, ui.rWhat));
       ui.rst = R.stats(p, [["n", "Raiders"], ["alive", "Still up"], ["dead", "Frozen"], ["hp", "Her life"], ["stage", "Stage"], ["lances", "Gold lances"], ["plats", "Platforms"], ["t", "Time"]]);
@@ -608,13 +624,21 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
         setText(ui.rWhat, Q.ph === "board" ? "to board - " + (Q.seen || 0) + " players in the arena" : Q.hpMax ? "of her life left" + (Q.last && on ? " - last attack: " + Q.last : "") + (Q.nova ? " - FROST NOVA COMING" : "") + (Q.wisps ? " - " + Q.wisps + " WISPS" : "") + (Q.beacon ? " - BEACON LIT" : "") : "bring everyone into the Great Hall (floor 3), then press START THE RAID");
         const v = { n: Q.n || "-", alive: Q.n ? Q.alive : "-", dead: Q.n ? Q.dead : "-", hp: Q.hpMax ? Q.hp + " / " + Q.hpMax : "-", stage: Q.stage || "-", lances: Q.ph === "fight" ? Q.lances : "-", plats: Q.plats || "-", t: Q.ph === "fight" ? clock(Q.t * 1000) : Q.took ? clock(Q.took * 1000) : "-" };
         for (const k in ui.rst) setText(ui.rst[k], v[k]);
+        { const C = Q.call, E = Q.ev || [], GOLD = { fist: 1, hit: 1, beacon: 1, rescue: 1, revived: 1, won: 1, hp: 1 };
+          if (C) { setText(ui.cHd, C.h); setText(ui.cSay, C.m); setText(ui.cCd, C.left > 0 ? C.left + " s" : "");
+            ui.cBox.className = "callout " + (GOLD[C.k] ? "gold" : "p" + C.p) + (C.n !== ui.cN ? " flash" : ""); if (C.n !== ui.cN) { ui.cN = C.n; void ui.cBox.offsetWidth; } }
+          else if (Q.ph === "fight") { setText(ui.cHd, "FIGHT ON"); setText(ui.cCd, ""); setText(ui.cSay, "Nothing coming right now - " + (Q.alive || 0) + " up, " + (Q.dead || 0) + " frozen, her life " + (Q.hpMax ? Math.round(100 * Q.hp / Q.hpMax) : 0) + "%. Keep charging the gold."); ui.cBox.className = "callout calm"; }
+          else if (Q.ph === "idle") { setText(ui.cHd, "NO RAID"); setText(ui.cCd, ""); setText(ui.cSay, "Start the raid and this tells you what she is doing, as it happens."); ui.cBox.className = "callout calm"; }
+          const key = E.length ? E[E.length - 1].n + ":" + E.length : "";
+          if (key !== ui.cKey) { ui.cKey = key; ui.cFeed.textContent = "";
+            E.slice().reverse().forEach((e) => ui.cFeed.append(h("p", { class: e.p >= 2 ? (GOLD[e.k] ? "gd" : "hi") : GOLD[e.k] ? "gd" : "" }, h("span", { class: "tt", text: clock(e.s * 1000) }), h("b", { text: e.h }), e.m))); } }
         R.lit(ui.rStart, Q.ph === "idle" || Q.ph === "won" || Q.ph === "lost"); R.lit(ui.rGo, Q.ph === "board"); R.lit(ui.rNow, Q.ph === "idle" || Q.ph === "won" || Q.ph === "lost" || Q.ph === "board"); R.lit(ui.rMore, Q.ph === "board"); R.lit(ui.rRules, ui.rrules); ui.rDiff.set(ui.rdiff); ui.rAtk.set(undefined);
         setText(ui.rPause.lab, Q.paused ? "RESUME HER ATTACKS" : "PAUSE HER ATTACKS"); setText(ui.rPause.sub, Q.paused ? "she is holding back" : "the platforms keep moving"); R.lit(ui.rPause, !!Q.paused);
         setText(ui.rSfx.lab, ui.rsfx ? "RAID SOUNDS: ON" : "RAID SOUNDS: OFF"); R.lit(ui.rSfx, ui.rsfx);
         ui.rmus = Q.music !== false; setText(ui.rMus.lab, ui.rmus ? "RAID MUSIC: ON" : "RAID MUSIC: OFF"); R.lit(ui.rMus, ui.rmus);
         setText(ui.rMus.sub, "Carol of the Bells at " + (Q.mvol === undefined ? 100 : Q.mvol) + "%" + (Q.ears ? " - playing for " + Q.ears + " players" : " - starts with the raid"));
         ui.rTop.render(Q.top || [], (x) => x[0], () => { const r = { el: h("tr"), c: [0, 1, 2, 3, 4].map(() => h("td", { class: "num" })) }; r.c.forEach((c) => r.el.append(c)); return r; },
-          (r, x) => { setText(r.c[0], "#" + x[0]); setText(r.c[1], x[1]); setText(r.c[2], x[2] || ""); setText(r.c[3], x[3] ? "FROZEN" : "up"); setText(r.c[4], x[4] || ""); });
+          (r, x) => { const ci = (Q.crowns || []).indexOf(x[0]); setText(r.c[0], (ci >= 0 ? ["1st ", "2nd ", "3rd "][ci] + "\u{1F451} " : "") + "#" + x[0]); setText(r.c[1], x[1]); setText(r.c[2], x[2] || ""); setText(r.c[3], x[3] ? "FROZEN" : "up"); setText(r.c[4], x[4] || ""); });
         setText(ui.rRes, Q.ph === "won" ? "The Empress fell in " + clock((Q.took || 0) * 1000) + " by " + Q.n + " raiders." : Q.ph === "lost" ? "She froze all " + Q.n + " raiders after " + clock((Q.took || 0) * 1000) + "." : ""); }
       setText(ui.sealB.lab, G.seal ? "CAGE: SHUT" : "CAGE: OPEN"); setText(ui.sealB.sub, G.seal ? "doors, lift shaft and stair are frozen shut - press to melt" : "press to shut everyone inside the Great Hall"); R.lit(ui.sealB, !!G.seal);
       setText(ui.skyB.lab, G.sky ? "NIGHT SKY: ON" : "NIGHT SKY: OFF"); setText(ui.skyB.sub, G.sky ? "the castle's own night + auroras" : "using the world's sky"); R.lit(ui.skyB, !!G.sky);
