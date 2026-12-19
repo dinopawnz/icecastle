@@ -1,0 +1,13 @@
+<!--
+  SPACEKITTY 4 - a cute chibi galaxy cat in a space helmet, waving, on a marble pedestal (about 21 m tall with the pedestal).
+  Place it anywhere in the world. SIZE scales the whole statue (1 = 19 m). Walk around it - it's solid.
+-->
+<m-group id="spacekitty4">
+  <m-model id="spacekitty4-statue" src="https://raw.githubusercontent.com/dinopawnz/icecastle/main/spacekitty/spacekitty3.glb?v=1" collide="true" sx="1" sy="1" sz="1"></m-model>
+</m-group>
+<script>
+  // SIZE: change this one number to make the statue bigger or smaller (1 = about 19 m tall).
+  const SIZE = 1;
+  const m = document.getElementById("spacekitty4-statue");
+  ["sx", "sy", "sz"].forEach((a) => m.setAttribute(a, String(SIZE)));
+</script>
