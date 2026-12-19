@@ -411,6 +411,8 @@
       function onPlat(p, kind, id, P) {
         const q = player(id), t = now();
         if (kind === "end") { if (q.surf === p.on) q.surf = null; return; }     // (a moving platform can drop out from under your feet for a moment: "end" only clears the strict flag)
+        if ((kind === "start" || q.surf !== p.on) && q.st === "in" && R.ph === "fight" && q.grace > t + 1000) q.grace = t + 1000;
+        // (safe time after a rescue or a lift ends a second after you land on a platform: nobody stands in a slam untouched)
         p.on.set(id, t); q.plat = p.i; q.surf = p.on; q.last = p.on;      // ON from collisionstart until collisionend - standing still sends no events, and still counts
         q.platAt = t; q.lx = P[0]; q.lz = P[2]; const w = ppos(p, t, P[0], P[2]); q.x = w[0]; q.y = w[1]; q.z = w[2];
         if (q.st === "dead" && (!q.cell || q.cell.p !== p || Math.hypot(P[0] - q.cell.x, P[2] - q.cell.z) > 3)) cellAt(q, p, P[0], P[2]);
@@ -662,7 +664,7 @@
       }
       function dropCell(q) { const c = q.cell; if (!c) return; c.g.remove(); R.cells.delete(c); if (c.p && c.p.cells) c.p.cells.delete(c); q.cell = null; }
       function thaw(q, by, quiet) {
-        if (q.st !== "dead") return; const c = q.cell, t = now(); q.st = "in"; q.grace = t + GRACE_MS;
+        if (q.st !== "dead") return; const c = q.cell, t = now(); q.st = "in"; q.grace = t + (c && c.p ? 3000 : GRACE_MS);      // (freed inside a cell on a platform: they never "land", so 3 s to get their bearings)
         let safe = 6000;
         if (c && !c.p && !quiet) { safe = lift(c.x, c.z, c.y) + 7000; q.grace = t + safe; }   // on the floor or in mid-air: an ice lift catches them (and their rescuers) right where
         dropCell(q);                                                                          // they stand and carries them up to the side of the nearest platform
