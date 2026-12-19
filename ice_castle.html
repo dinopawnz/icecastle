@@ -401,7 +401,7 @@
         return q;
       }
       function onFloor(kind, id, P, cx, cz) {
-        if (kind === "end") return; const t = now(), q = player(id); q.x = cx + P[0]; q.z = cz + P[2]; q.y = 0; q.plat = -1; q.surf = null; q.last = null;
+        if (kind === "end") return; const t = now(), q = player(id); q.x = cx + P[0]; q.z = cz + P[2]; q.y = 0; q.plat = -1; q.surf = null; q.last = null; q.posAt = t; q.posSrc = null;
         if (R.ph !== "fight") return;
         if (q.st === "in" && R.armed && t > q.grace) freeze(q, null, q.x, q.z);
         else if (q.st === "in" && (!q.liftAt || t - q.liftAt > 12000)) {        // on the floor but still safe (just freed, missed the lift, just arrived): an ice lift
@@ -414,7 +414,7 @@
         if ((kind === "start" || q.surf !== p.on) && q.st === "in" && R.ph === "fight" && q.grace > t + 1000) q.grace = t + 1000;
         // (safe time after a rescue or a lift ends a second after you land on a platform: nobody stands in a slam untouched)
         p.on.set(id, t); q.plat = p.i; q.surf = p.on; q.last = p.on;      // ON from collisionstart until collisionend - standing still sends no events, and still counts
-        q.platAt = t; q.lx = P[0]; q.lz = P[2]; const w = ppos(p, t, P[0], P[2]); q.x = w[0]; q.y = w[1]; q.z = w[2];
+        q.platAt = t; q.lx = P[0]; q.lz = P[2]; const w = ppos(p, t, P[0], P[2]); q.x = w[0]; q.y = w[1]; q.z = w[2]; q.posAt = t; q.posSrc = p;
         if (q.st === "dead" && (!q.cell || q.cell.p !== p || Math.hypot(P[0] - q.cell.x, P[2] - q.cell.z) > 3)) cellAt(q, p, P[0], P[2]);
       }
 
@@ -447,7 +447,7 @@
         const pr = el("m-position-probe", { range: 400, interval: 500 }, R.G), RR = R;
         const onP = (e) => { const d = e.detail || {}, id = d.connectionId; if (R !== RR || id === undefined || id === null || REMOTES.has(id)) return;
           const p = d.elementRelative && d.elementRelative.position; if (!p || typeof p.x !== "number" || isNaN(p.x)) return; const q = [p.x, p.y || 0, p.z || 0];
-          R.pos.set(id, q); if (R.mus) earAt(R.mus, id, q[0], q[1] + 3, q[2]); };
+          R.pos.set(id, q); R.posAt.set(id, now()); if (R.mus) earAt(R.mus, id, q[0], q[1] + 3, q[2]); };
         on(pr, "positionenter", onP); on(pr, "positionmove", onP);
         on(pr, "positionleave", (e) => { const d = e.detail || {}; if (R !== RR) return; R.pos.delete(d.connectionId); if (R.mus) earDrop(R.mus, d.connectionId); });
       }
@@ -511,7 +511,7 @@
         // rules tablets at the rim; the banners (with her life bar) between them
         R.tabs = TAB_SPOTS.map((a) => { const [x, z] = polar(a + 22.5, 30.2), g = el("m-group", { x, z, ry: a + 22.5 + 180, sy: 0.02 }, R.G); model("icr_rules", {}, g); later(5000, () => tween(g, "sy", 0.02, 1, 1500, "easeOutBack")); return [g, a + 22.5]; });     // close by while boarding, out to the rim for the fight
         R.bars = BAN_SPOTS.map((a) => { const [x, z] = polar(a, BAN_R), g = el("m-group", { x, y: BAN_Y - 2.4, z, ry: a + 180, sx: BAN_S, sy: BAN_S, sz: BAN_S }, R.G); model("icr_hpframe", {}, g); const f = el("m-group", { x: -12.1, sx: 1 }, g); model("icr_hpfill", {}, f); return f; });
-        banner("board"); R.pos = new Map(); watchAll();
+        banner("board"); R.pos = new Map(); R.posAt = new Map(); watchAll();
         call("board", "BOARDING", "The arena is opening. Tell everyone to walk out onto a platform - they lift up when the spikes come.", 2, BOARD_MS, t + BOARD_MS);
         // the Empress rises through the middle: glacier, body (swaying), halo of 16 blades (her life), two floating hands
         const B = R.boss = el("m-group", { y: -60, sx: BS, sy: BS, sz: BS }, R.G); tween(B, "y", -60, 0, 10000, "easeOutCubic");
@@ -576,9 +576,16 @@
         return A.sort((a, b) => b.dmg - a.dmg || (b.rescues + b.revs) - (a.rescues + a.revs)).slice(0, 3);
       }
       function crownAt(q, t) {
-        const p = q.plat >= 0 ? R.plats[q.plat] : null;
-        if (p && !p.gone) { const c = ppos(p, t, q.lx || 0, q.lz || 0); return [c[0], c[1] + 3.0, c[2]]; }
-        const w = R.pos && R.pos.get(q.id); if (w) return [w[0], w[1] + 3.0, w[2]];
+        // the NEWEST report of where they are wins (their platform/floor, or the position probe). Standing still sends nothing new,
+        // so the crown simply stays over them - riding along if the platform they stand on is moving
+        const pt = q.posAt || 0, wt = (R.posAt && R.posAt.get(q.id)) || 0, w = R.pos && R.pos.get(q.id);
+        const p = q.posSrc;
+        if (w && wt >= pt - 4000) {                    // (the probe is the true position; a pad's own report is only used when the probe has gone quiet)
+          if (p && !p.gone && q.last === p.on) {        // on a moving platform: pin the crown to their spot ON it, so it rides along when they stop
+            const b = ppos(p, wt, 0, 0), c = Math.cos(p.a * Math.PI / 180), sn = Math.sin(p.a * Math.PI / 180), dx = w[0] - b[0], dz = w[2] - b[2];
+            const k = ppos(p, t, dx * c - dz * sn, dx * sn + dz * c); return [k[0], k[1] + 3.0, k[2]]; }
+          return [w[0], w[1] + 3.0, w[2]]; } if (p && !p.gone && q.last === p.on) { const c = ppos(p, t, q.lx || 0, q.lz || 0); return [c[0], c[1] + 3.0, c[2]]; }
+        if (pt && typeof q.x === "number") return [q.x, (q.y || 0) + 3.0, q.z];
         if (q.cell) { const c = q.cell.p && !q.cell.p.gone ? ppos(q.cell.p, t, q.cell.x, q.cell.z) : [q.cell.x, q.cell.y || 0, q.cell.z]; return [c[0], c[1] + 5.6, c[2]]; }
         return typeof q.x === "number" && (q.x || q.z) ? [q.x, (q.y || 0) + 3.0, q.z] : null;
       }
@@ -588,7 +595,6 @@
           const g = el("m-group", { x: c[0], y: c[1], z: c[2] }, R.G), b = el("m-group", {}, g), sp = el("m-group", { sx: 0.05, sy: 0.05, sz: 0.05 }, b);
           anim(b, "y", 0, 0.5, 1100, { pingPong: true, easing: "easeInOutSine" }); anim(sp, "ry", 0, 360, 4000);
           model("icr_crown" + (i + 1), {}, sp); const k = i === 0 ? 1.6 : 1.3; ["sx", "sy", "sz"].forEach((a) => tween(sp, a, 0.05, k, 900, "easeOutBack"));
-          const up = el("m-group", { rx: -90, y: 1.2 }, g), lm = el("m-group", { sz: i === 0 ? 40 : 28, sx: 0.25, sy: 0.25 }, up); model("icr_beam", {}, lm);      // a pillar of light over them, seen from anywhere
           R.crowns.push({ q, g, x: c[0], y: c[1], z: c[2] }); });
         if (R.crowns.length) sfx("df_win.mp3", 0.6);
         const follow = () => { if (!R || !R.crowns) return; const t = now();
@@ -600,7 +606,7 @@
         if (!R || R.ph !== "fight") return;
         const t = now(), best = topThree(), ord = ["1st", "2nd", "3rd"];
         const podium = best.length ? " TOP 3 (crowns over their heads): " + best.map((q, i) => ord[i] + " #" + q.id + " (" + Math.round(q.dmg * 10) / 10 + " lances, " + (q.rescues + q.revs) + " freed)").join(" - ") : "";
-        call(result, result === "won" ? "VICTORY!" : "SHE WINS", (result === "won" ? "The Crystal Empress has fallen after " + clock(t - (R.fightAt || t)) + "!" : "Every raider is frozen after " + clock(t - (R.fightAt || t)) + ".") + podium + " The arena stays open - press CLOSE THE ARENA when everyone is ready.", 5, 3600000);
+        call(result, result === "won" ? "VICTORY!" : "SHE WINS", (result === "won" ? "The Crystal Empress has fallen after " + clock(t - (R.fightAt || t)) + "!" : "Every raider is frozen after " + clock(t - (R.fightAt || t)) + ".") + podium + " The arena closes by itself in 45 s - or press CLOSE THE ARENA sooner.", 5, 35000, t + 45000);
         LAST = Object.assign(snapshot(), { crowns: best.map((q) => q.id), ph: result, took: Math.round((t - (R.fightAt || t)) / 1000) }); R.ph = result;
         clearWisps(); if (R.beacon) { R.beacon.g.remove(); R.beacon = null; }
         R.P.forEach((q) => { if (q.st === "dead") thaw(q, null, true); });
@@ -613,7 +619,8 @@
         R.armed = false; banner(result === "won" ? "win" : "lost");
         hostMsg(result === "won" ? "RAID WON - THE CRYSTAL EMPRESS IS SHATTERED" : "RAID LOST - THE EMPRESS HAS FROZEN EVERYONE");
         crowns(best);
-        // the arena stays open until the host closes it (raid close): then everyone gets 10 s to walk to the middle before it folds
+        // the arena stays open for 35 s (or until the host presses CLOSE THE ARENA), then everyone gets 10 s to walk to the middle before it folds
+        later(35000, () => { if (R && R.ph === result) cmd(["raid", "close"]); });
       }
 
       // ---------------------------------------------------------------- the banners (four round the rim, each with her life bar)
