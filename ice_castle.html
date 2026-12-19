@@ -41,7 +41,7 @@
 (function () {
   "use strict";
   const BASE = "https://raw.githubusercontent.com/dinopawnz/icecastle/main/";
-  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"a5e3c2","ic_base_d":"c6e8d4","ic_col":"bf1b1d","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"e27e08","ic_f2":"b6f756","ic_f2_d":"ae2583","ic_f3":"26974f","ic_f3_c":"fffc00","ic_f3_d":"5d99e6","ic_hall":"9fe4ca","ic_hall_d":"60b2e7","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"0450cb","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"7866e7","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_crowd":"7f25e1","icr_ban_fight":"76ada3","icr_ban_fist":"66959e","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_rain":"6d3069","icr_ban_revived":"b987b7","icr_ban_slam":"fa474e","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_sweep":"99651b","icr_ban_swipe":"525f09","icr_ban_win":"91cce3","icr_ban_wisps":"4aa6bc","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"6e8ffe","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_crown1":"c6ef36","icr_crown2":"9acd0d","icr_crown3":"4400b7","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"98c130","icr_lance":"603218","icr_mandala":"6f8858","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rose":"d441c8","icr_rules":"e303b9","icr_safe":"a163fb","icr_shadow":"50ef2d","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"227dd8","icr_spikes":"754776","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"83420c"};                    // per-file versions: only changed files carry one, so players keep the rest cached
+  const V = {"ic_aurora_a":"f66848","ic_aurora_b":"97751c","ic_aurora_c":"f0cc02","ic_base":"a5e3c2","ic_base_d":"c6e8d4","ic_col":"bf1b1d","ic_crown":"e4e0a9","ic_crown_d":"36a330","ic_crystal":"e27e08","ic_f2":"b6f756","ic_f2_d":"ae2583","ic_f3":"26974f","ic_f3_c":"fffc00","ic_f3_d":"5d99e6","ic_hall":"9fe4ca","ic_hall_d":"60b2e7","ic_helix":"5bb691","ic_keep":"22a5c8","ic_keep_d":"c8239b","ic_key_b":"6e6e32","ic_key_w":"02e799","ic_keyglow":"56ab2e","ic_lid":"d11e36","ic_lift":"0450cb","ic_meteor":"15e674","ic_seal":"41ad16","ic_sky":"aa86bd","ic_sparkle":"9b0521","ic_string":"1ab13b","ic_stringglow":"da8a8a","icq_base":"1a83c0","icq_blade":"c7e9f6","icq_body":"1e4b13","icq_hand":"d4de15","icq_ring":"7b5158","icr_arena":"312d5d","icr_arrow":"7866e7","icr_ban_beacon":"f0217a","icr_ban_board":"dc6042","icr_ban_crowd":"7f25e1","icr_ban_fight":"bbaece","icr_ban_fist":"66959e","icr_ban_fold":"887174","icr_ban_last":"39f33a","icr_ban_lost":"8dbed1","icr_ban_nova":"2b5f90","icr_ban_rage":"2b3107","icr_ban_rain":"6d3069","icr_ban_revived":"b987b7","icr_ban_slam":"fa474e","icr_ban_spikes":"40c5e5","icr_ban_storm":"f7fd26","icr_ban_sweep":"99651b","icr_ban_swipe":"525f09","icr_ban_win":"91cce3","icr_ban_wisps":"632439","icr_beacon":"b7618a","icr_beam":"0dd731","icr_bolt":"6e8ffe","icr_bpad":"821840","icr_burst":"13e40e","icr_cell":"f028c5","icr_cell_col":"b60372","icr_crown1":"c6ef36","icr_crown2":"9acd0d","icr_crown3":"4400b7","icr_hpfill":"e64da8","icr_hpframe":"5977d7","icr_icicle":"98c130","icr_lance":"603218","icr_mandala":"6f8858","icr_note":"da2f1e","icr_perch":"119a20","icr_pip":"26868f","icr_plat_a":"269833","icr_plat_b":"87ef88","icr_plat_c":"f06dfd","icr_plat_d":"ceda10","icr_rose":"d441c8","icr_rules":"0fbda3","icr_safe":"a163fb","icr_shadow":"50ef2d","icr_shard":"2bd199","icr_shock":"f813df","icr_spear":"227dd8","icr_spikes":"754776","icr_tide":"f7072e","icr_wall":"b8b41f","icr_warn":"47892e","icr_wisp":"9a713f"};                    // per-file versions: only changed files carry one, so players keep the rest cached
   const HOST_CODE = "4237";             // I-C-E-S on a phone keypad
   const AUTO_BUILD_MS = 0;              // e.g. 60000 = build by itself a minute after loading
   const FRONT = 152;                    // the placer crystal (where you stand to place it) is the FRONT EDGE of the build: the keep's centre is this far behind it, just past the snow apron (radius 150)
@@ -948,14 +948,16 @@
         const t = now(), n = count || Math.max(2, Math.round(R.n / 10 * D().wisps));
         R.hands.forEach((h, i) => handTo(h, [(i ? 1 : -1) * 9 * BK, 22 * BK, 12 * BK], 700)); pose("rx", 5, 700); Lf(1800, () => { pose("rx", 0, 1400); R.hands.forEach((h) => handHome(h, 1400)); });
         for (let i = 0; i < n; i++) { const hw = handW(R.hands[i % 2]), a = i * 360 / n + rand(-15, 15), [x, z] = [hw[0] + rand(-1.5, 1.5), hw[2] + rand(-1, 1)], y = hw[1] + rand(-1, 1);
-          const g = el("m-group", { x, y, z }, R.G), s = el("m-group", {}, g); anim(s, "ry", 0, 360, 1400); model("icr_wisp", { sx: 2.3, sy: 2.3, sz: 2.3 }, s);
-          { const ln = el("m-group", { rx: 90 }, g), lm = el("m-group", { sz: 14, sx: 0.1, sy: 0.1 }, ln); model("icr_beam", {}, lm); anim(lm, "sx", 0.1, 0.3, 320, { pingPong: true, easing: "easeInOutSine" }); }      // bigger, and a flickering pillar of frost hangs under each one so you see it coming
+          // an ICE WRAITH (red eyes, claws out): it turns to face whoever it hunts and bobs as it floats; a flickering frost pillar hangs under it
+          const g = el("m-group", { x, y, z }, R.G), s = el("m-group", { ry: a }, g), bob = el("m-group", {}, s); anim(bob, "y", -0.25, 0.25, 1300, { pingPong: true, easing: "easeInOutSine" });
+          model("icr_wisp", { sx: 1.15, sy: 1.15, sz: 1.15 }, bob);
+          { const ln = el("m-group", { rx: 90, y: -1.7 }, g), lm = el("m-group", { sz: 14, sx: 0.1, sy: 0.1 }, ln); model("icr_beam", {}, lm); anim(lm, "sx", 0.1, 0.3, 320, { pingPong: true, easing: "easeInOutSine" }); }      // bigger, and a flickering pillar of frost hangs under each one so you see it coming
           const [ox, oz] = polar(a, 34), oy = rand(12, 24);                 // they stream out of her hands to the edge of her space, then hunt
           tween(g, "x", x, ox, 1300, "easeOutCubic"); tween(g, "y", y, oy, 1300, "easeOutCubic"); tween(g, "z", z, oz, 1300, "easeOutCubic");
-          R.wisps.push({ g, x: ox, y: oy, z: oz, until: t + rand(19000, 23000), next: t + 1400 + i * 90 }); }
+          R.wisps.push({ g, s, ry: a, x: ox, y: oy, z: oz, until: t + rand(19000, 23000), next: t + 1400 + i * 90 }); }
         banner("wisps", 5000); sfx("df_pop.mp3", 0.8); R.lastAtk = "wisps";
-        call("wisps", n + " ICE WISPS", "Glowing wisps with a frost pillar under them hunt whoever stands still on a platform - keep jumping from platform to platform for 20 s!", 2, 8000);
-        return n + " ICE WISPS";
+        call("wisps", n + " ICE WRAITHS", "Red-eyed ice wraiths with a frost pillar under them hunt whoever stands still on a platform - keep jumping from platform to platform for 20 s!", 2, 8000);
+        return n + " ICE WRAITHS";
       }
       function clearWisps() { R.wisps.forEach((w) => w.g.remove()); R.wisps = []; }
       function stepWisp(w, t) {
@@ -966,6 +968,7 @@
         const [q, c, p] = best, step = D().wspeed * stageMul() * 0.5;
         if (bd < 1.8) { freeze(q, p, q.lx, q.lz); w.until = 0; return; }
         const f = Math.min(1, step / bd), nx = w.x + (c[0] - w.x) * f, ny = w.y + (c[1] + 1 - w.y) * f, nz = w.z + (c[2] - w.z) * f;
+        { let to = Math.atan2(c[0] - w.x, c[2] - w.z) * 180 / Math.PI; to = w.ry + ((to - w.ry + 540) % 360) - 180; if (Math.abs(to - w.ry) > 4) { tween(w.s, "ry", w.ry, to, 450, "easeOutQuad"); w.ry = to; } }      // (it turns to face its prey)
         tween(w.g, "x", w.x, nx, 500, "linear"); tween(w.g, "y", w.y, ny, 500, "linear"); tween(w.g, "z", w.z, nz, 500, "linear"); w.x = nx; w.y = ny; w.z = nz;
       }
 
@@ -1084,7 +1087,7 @@
         if (a === "resume") { R.paused = false; R.nextAtk = now() + 2500; return "HER ATTACKS RESUME"; }
         if (a === "hp+") { R.hp = clamp(R.hp + Math.ceil(R.hpMax * 0.1), 1, R.hpMax); lifeBar(); return "HER LIFE: " + R.hp + " / " + R.hpMax; }
         if (a === "hp-") { hurt(Math.ceil(R.hpMax * 0.1)); return R && R.ph === "fight" ? "HER LIFE: " + R.hp + " / " + R.hpMax : "SHE IS DEFEATED"; }
-        return "RAID: start [easy|normal|hard|brutal] / now [easy|normal|hard|brutal] / go / more / stop / easy / normal / hard / brutal / attack [slam|swipe|crowd|rain|sweep|lance] / wisps / storm / beacon / revive / pause / resume / hp+ / hp- / rules on|off / sound on|off / music on|off|up|down|vol N";
+        return "RAID: start [easy|normal|hard|brutal] / now [easy|normal|hard|brutal] / go / more / stop / easy / normal / hard / brutal / attack [slam|swipe|crowd|rain|sweep|lance] / wisps (ice wraiths) / storm / beacon / revive / pause / resume / hp+ / hp- / rules on|off / sound on|off / music on|off|up|down|vol N";
       }
       window.addEventListener("disconnected", guard((e) => drop(e.detail && e.detail.connectionId)));
       if (typeof window !== "undefined" && window.__ICE_TEST) window.__ICE_TEST.raid = () => R;          // (offline tests only)

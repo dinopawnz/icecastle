@@ -533,7 +533,7 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
       R.h3(p, "Send an attack now");
       g = R.grid(p);
       R.btn(g, "ATTACK NOW", "a random attack straight away", () => R.say("raid attack"), { cls: "b-warn" });
-      R.btn(g, "ICE WISPS", "wisps hunt the players on platforms", () => R.say("raid wisps"), { cls: "b-warn" });
+      R.btn(g, "ICE WRAITHS", "wraiths hunt the players on platforms", () => R.say("raid wisps"), { cls: "b-warn" });
       R.btn(g, "SHATTER STORM", "EVERY platform breaks - everyone glides (use sparingly)", () => R.say("raid storm"), { cls: "b-stop", confirm: "Shatter EVERY platform? Everyone has to glide until they re-form." });
       ui.rAtk = R.choices(p, "Or pick her attack", [["slam", "FIST SLAM", "both fists on the busiest platforms"], ["swipe", "SIDE SWIPE", "a hand swings flat across a ring - jump or be slapped off"], ["rain", "ICICLES", "she punches the sky - icicles fall"], ["sweep", "SWEEP", "an arm across one whole side"], ["crowd", "FROST BEAMS", "beams at the fullest platforms"], ["lance", "SMASH THE GOLD", "her fists go for the gold platforms"]], (v) => R.say("raid attack " + v));
       g = R.grid(p);
@@ -544,9 +544,9 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
       ui.rMusUp = R.btn(g, "MUSIC LOUDER", "+10%", () => R.say("raid music up"), { cls: "b-sky" });
       R.note(p, [{ b: "How it plays. " }, "Everything that can be stood on reports who is on it: the floor, every platform, frozen players' roofs and the beacon. ",
         { b: "Floor = ice spikes" }, " (once armed): touch it and you are frozen in an ice cell with FROZEN over it; inside, only you see YOU ARE FROZEN. ",
-        "No coloured danger tiles - she shows what is coming: a frost-charged fist over a platform, icicles forming in the sky, frost rising from the floor (Frost Wave: climb high). Anyone still on a platform she hits is frozen in place. ", { b: "Gold" }, " platforms (gold arrows over them) charge a lance in 3 s alone, faster with friends; after a slam her glowing fist can be stood on to hurt her. ", { b: "Ice wisps" }, " hunt players on platforms. ",
+        "No coloured danger tiles - she shows what is coming: a frost-charged fist over a platform, icicles forming in the sky, a glowing snowflake on every platform about to be hit. Ice wraiths (red eyes, a frost pillar under each) hunt whoever stands still. Anyone still on a platform she hits is frozen in place. ", { b: "Gold" }, " platforms (gold arrows over them) charge a lance in 3 s alone, faster with friends; after a slam her glowing fist can be stood on to hurt her. ", { b: "Ice wisps" }, " hunt players on platforms. ",
         { b: "Rescue: " }, "land on a frozen friend's gold roof for 2 s; or reach the beacon at her face to free everyone. ",
-        "Her life is set by the number of raiders when the spikes arm. The banners round the rim say what is happening and carry her life bar."]);
+        "Her life is set by the number of raiders when the spikes arm. The banners round the rim and round her say what is happening and carry her life bar."]);
 
       // ---- status
       p = R.panel(R.left, "The castle");
@@ -623,7 +623,7 @@ h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38p
         ui.rdiff = Q.diff || "normal"; ui.rpaused = !!Q.paused; ui.rsfx = Q.sfx !== false; ui.rrules = !!Q.rules;
         setText(ui.rChip, RP[0]); ui.rChip.className = "chip " + RP[1];
         setText(ui.rBig, Q.ph === "board" ? Q.board + " s" : Q.hpMax ? Math.round(100 * Q.hp / Q.hpMax) + "%" : "-");
-        setText(ui.rWhat, Q.ph === "board" ? "to board - " + (Q.seen || 0) + " players in the arena" : Q.hpMax ? "of her life left" + (Q.last && on ? " - last attack: " + Q.last : "") + (Q.nova ? " - FROST NOVA COMING" : "") + (Q.wisps ? " - " + Q.wisps + " WISPS" : "") + (Q.beacon ? " - BEACON LIT" : "") : "bring everyone into the Great Hall (floor 3), then press START THE RAID");
+        setText(ui.rWhat, Q.ph === "board" ? "to board - " + (Q.seen || 0) + " players in the arena" : Q.hpMax ? "of her life left" + (Q.last && on ? " - last attack: " + Q.last : "") + (Q.wisps ? " - " + Q.wisps + " WRAITHS" : "") + (Q.beacon ? " - BEACON LIT" : "") : "bring everyone into the Great Hall (floor 3), then press START THE RAID");
         const v = { n: Q.n || "-", alive: Q.n ? Q.alive : "-", dead: Q.n ? Q.dead : "-", hp: Q.hpMax ? Q.hp + " / " + Q.hpMax : "-", stage: Q.stage || "-", lances: Q.ph === "fight" ? Q.lances : "-", plats: Q.plats || "-", t: Q.ph === "fight" ? clock(Q.t * 1000) : Q.took ? clock(Q.took * 1000) : "-" };
         for (const k in ui.rst) setText(ui.rst[k], v[k]);
         { const C = Q.call, E = Q.ev || [], GOLD = { fist: 1, hit: 1, beacon: 1, rescue: 1, revived: 1, won: 1, hp: 1 };
