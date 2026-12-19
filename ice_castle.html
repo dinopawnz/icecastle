@@ -1114,7 +1114,7 @@
         if (!R.paused && !R.nova && !R.storm) {
           if (t >= R.nextWisp) { wisps(); R.nextWisp = t + rand(30000, 40000) / stageMul(); }
           else if (t >= R.nextAtk) { attack(); R.nextAtk = t + d.every * 1000 / stageMul() * rand(0.85, 1.15); }
-          if (!R.beacon && t >= R.nextBeacon) lightBeacon(false);
+          if (!R.beacon && t >= R.nextBeacon && R.dead) lightBeacon(false);      // (only when somebody is frozen - with nobody to free it was pointless)
         }
         // who is still up
         let alive = 0, dead = 0; R.P.forEach((q) => { if (q.st === "in") { if (q.last || q.cell || t - q.seen < 90000) alive++; } else if (q.st === "dead") dead++; }); R.alive = alive; R.dead = dead;      // (an "in" player with no platform under them, unheard of for 90 s, has wandered off)
