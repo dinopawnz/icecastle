@@ -892,7 +892,9 @@
       function fightStart() {
         const t = now(); let n = 0;
         (R.pos || new Map()).forEach((p, id) => { if (Math.hypot(p[0], p[2]) < ARENA - 1 && p[1] > -2 && p[1] < 40) player(id); });     // everyone in the arena counts, moving or not
-        R.P.forEach((q) => { if (t - q.seen < 20000) { q.st = "in"; q.grace = t + ARM_GRACE; n++; } else q.st = "spec"; });
+        // in the raid: anyone seen in the last 20 s, AND anyone whose last touch was the arena (a platform, or the floor) - standing still sends no
+        // events in Otherside, so a player waiting quietly on the floor or a platform still counts (and the floor ones get a lift just below)
+        R.P.forEach((q) => { if (t - q.seen < 20000 || q.last || q.plat === -1 || q.plat >= 0) { q.st = "in"; q.grace = t + ARM_GRACE; n++; } else q.st = "spec"; });
         const docks = [];                                // still on the floor as the spikes arm? an ice lift picks them up (one lift per little crowd)
         // (anyone who last landed on a platform or a cell roof is on it - a rising platform can send a stray "end" and the position probe can be out of date: no lift for them)
         R.P.forEach((q) => { if (q.st !== "in" || q.surf || q.last || q.plat >= 0 || q.plat === -2) return; const p = R.pos && R.pos.get(q.id), x = p ? p[0] : q.x, y = p ? p[1] : q.y, z = p ? p[2] : q.z; if (y > 1.5) return;
@@ -952,7 +954,7 @@
           if (!R.beacon && t >= R.nextBeacon) lightBeacon(false);
         }
         // who is still up
-        let alive = 0, dead = 0; R.P.forEach((q) => { if (q.st === "in") alive++; else if (q.st === "dead") dead++; }); R.alive = alive; R.dead = dead;
+        let alive = 0, dead = 0; R.P.forEach((q) => { if (q.st === "in") { if (q.last || q.cell || t - q.seen < 90000) alive++; } else if (q.st === "dead") dead++; });      // (an "in" player with no platform under them, unheard of for 90 s, has wandered off) R.alive = alive; R.dead = dead;
         if (alive && dead && alive <= Math.max(1, Math.round((alive + dead) * 0.15)) && !R.beacon && t - R.lastChance > 45000) { R.lastChance = t; lightBeacon(true); }
         if (!alive && dead) { R.wipe = R.wipe || t + 2500; if (t >= R.wipe) finish("lost"); } else R.wipe = 0;          // everyone still in the raid is frozen (counted at the start or joined later)
         if (!alive && !dead) { R.empty = R.empty || t + 60000; if (t >= R.empty) finish("lost"); } else R.empty = 0;     // nobody left in the raid at all for a minute: it ends
