@@ -400,6 +400,8 @@
         if (kind === "end") return; const t = now(), q = player(id); q.x = cx + P[0]; q.z = cz + P[2]; q.y = 0; q.plat = -1; q.surf = null; q.last = null;
         if (R.ph !== "fight") return;
         if (q.st === "in" && R.armed && t > q.grace) freeze(q, null, q.x, q.z);
+        else if (q.st === "in" && (!q.liftAt || t - q.liftAt > 12000)) {        // on the floor but still safe (just freed, missed the lift, just arrived): an ice lift
+          q.liftAt = t; const d = lift(q.x, q.z, 0); q.grace = Math.max(q.grace, t + d + 7000); }      // rises under them at once and carries them up beside a platform
         else if (q.st === "dead" && (!q.cell || q.cell.p || (q.cell.y < 0.5 && Math.hypot(q.x - q.cell.x, q.z - q.cell.z) > 3) || q.cell.y >= 0.5)) cellAt(q, null, q.x, q.z);       // out of the cell: it closes round them again
       }
       function onPlat(p, kind, id, P) {
