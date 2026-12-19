@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Ice Castle - host remote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Classic host-remote look (as in the original Skyreach / Left Behind remotes). Each game sets the palette + title font. */
+:root {
+  --bg: #0a0d1c; --panel: #121733; --edge: #262d57; --sky: #6fd3ff; --gold: #ffd23f; --ink: #eef1ff; --muted: #9aa3cc;
+  --safe: #4dff95; --danger: #ff4a5a; --well: #0b0f26; --btn: #232a55; --glow1: #3a2a6a; --glow2: #141a3a; --h2: var(--sky);
+  --title: "Bebas Neue", Impact, sans-serif; --title-w: 400; --title-ls: .06em; --h2-size: 22px;
+  --go: #145c34; --stop: #6a1a22; --warn: #6a4a10; --skyb: #174a6a; --lit: #8a6a10; --lit-glow: rgba(255,210,63,.45);
+  box-sizing: border-box;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html, body { margin: 0; min-height: 100%; }
+html { background: var(--bg); }
+[hidden] { display: none !important; }
+body {
+  background: radial-gradient(ellipse 80% 50% at 50% -10%, var(--glow1) 0%, transparent 70%), linear-gradient(180deg, var(--glow2) 0%, var(--bg) 60%);
+  background-attachment: fixed;
+  color: var(--ink); font-family: "Rajdhani", "Segoe UI", system-ui, sans-serif; font-size: 17px; line-height: 1.4;
+}
+.wrap { max-width: 1320px; margin: 0 auto; padding: 20px 18px 40px; }
+header { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+h1 { margin: 0; font-family: var(--title); font-weight: var(--title-w); font-size: 44px; letter-spacing: var(--title-ls); color: var(--gold); text-shadow: 0 0 18px var(--lit-glow); line-height: 1; text-transform: uppercase; }
+.tag { color: var(--muted); }
+.link { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; margin-bottom: 16px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: #3a4170; flex: none; }
+.dot.on { background: var(--safe); box-shadow: 0 0 10px var(--safe); } .dot.wait { background: var(--gold); } .dot.bad { background: var(--danger); }
+.link input { font: inherit; font-size: 15px; background: var(--well); color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: 9px 11px; min-width: 0; }
+#url { flex: 1 1 360px; } #pin { width: 90px; text-align: center; letter-spacing: .2em; }
+.link label { color: var(--muted); font-size: 15px; }
+input:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.link button { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 8px; padding: 9px 20px; background: var(--gold); color: #2a2204; }
+.link button.off { background: var(--edge); color: var(--ink); }
+.state { width: 100%; font-size: 15px; color: var(--muted); } .state.bad { color: var(--danger); }
+main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+h2 { font-family: var(--title); font-weight: var(--title-w); font-size: var(--h2-size); letter-spacing: .08em; margin: 0 0 10px; color: var(--h2); text-transform: uppercase; }
+h2 .note { font-family: "Rajdhani", sans-serif; font-size: 15px; letter-spacing: 0; text-transform: none; margin-left: 6px; }
+h3 { font-size: 15px; margin: 12px 0 6px; color: var(--muted); font-weight: 600; letter-spacing: .04em; }
+h3 .now { color: var(--gold); margin-left: 6px; }
+.note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+.note b { color: var(--ink); }
+.chip { display: inline-block; padding: 2px 12px; border-radius: 999px; font-weight: 700; font-size: 15px; letter-spacing: .06em; background: var(--btn); text-transform: uppercase; }
+.chip.lobby { background: #1d2a55; color: var(--sky); } .chip.up { background: #173a24; color: var(--safe); } .chip.play { background: #4a3a10; color: var(--gold); }
+.chip.count { background: #5a2a10; color: #ffb06a; } .chip.pause { background: #3a3a48; color: #fff; } .chip.bad { background: #5a1a24; color: var(--danger); }
+.statusline { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.big { font-family: var(--title); font-size: 44px; line-height: 1; letter-spacing: .04em; }
+.bar { height: 10px; background: rgba(255,255,255,.08); border-radius: 6px; overflow: hidden; margin-top: 6px; }
+.bar b { display: block; height: 100%; width: 0; transition: width .4s; background: var(--gold); }
+.event { margin-top: 10px; padding: 8px 10px; background: var(--well); border-radius: 8px; font-weight: 600; letter-spacing: .03em; min-height: 2.2em; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.badge { font-size: 13px; font-weight: 700; letter-spacing: .08em; padding: 2px 8px; border-radius: 6px; background: #2a2f5a; color: var(--ink); text-transform: uppercase; }
+.badge.warn { background: #4a3410; color: var(--gold); } .badge.grn { background: #143a22; color: var(--safe); } .badge.bad { background: #4a1418; color: var(--danger); }
+.stats { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-top: 10px; }
+.stat { background: var(--well); border-radius: 10px; padding: 8px 10px; }
+.stat span { display: block; color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.stat b { font-family: var(--title); font-size: 30px; font-weight: var(--title-w); line-height: 1.1; }
+.grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.grid.narrow { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.btn { font: inherit; font-weight: 700; font-size: 16px; color: var(--ink); border: 0; border-radius: 8px; cursor: pointer; padding: 10px 8px; min-height: 52px;
+  background: var(--btn); box-shadow: inset 0 -4px 0 rgba(0,0,0,.35); transition: transform .06s, filter .15s; line-height: 1.2; }
+.btn:hover { filter: brightness(1.2); }
+.btn:active, .btn.hit { transform: translateY(2px); filter: brightness(1.5); }
+.btn small { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
+.b-go { background: var(--go); } .b-stop { background: var(--stop); } .b-warn { background: var(--warn); } .b-sky { background: var(--skyb); }
+.btn.lit { background: var(--lit); box-shadow: inset 0 -4px 0 rgba(0,0,0,.35), 0 0 14px var(--lit-glow); }
+.btn.big1 { min-height: 64px; font-size: 18px; }
+.stepper { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.stepper .lab { min-width: 150px; font-weight: 700; letter-spacing: .06em; }
+.stepper .btn { min-width: 56px; min-height: 44px; }
+.stepper .val { min-width: 54px; text-align: center; font-family: var(--title); font-size: 30px; line-height: 1; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--edge); white-space: nowrap; }
+td { padding: 5px 6px; border-bottom: 1px solid color-mix(in srgb, var(--edge) 60%, transparent); vertical-align: middle; white-space: nowrap; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tm { font-weight: 700; padding: 1px 8px; border-radius: 6px; font-size: 13px; letter-spacing: .06em; background: var(--btn); color: var(--muted); text-transform: uppercase; }
+.mini { font: inherit; font-size: 13px; font-weight: 700; border: 0; border-radius: 6px; padding: 4px 8px; cursor: pointer; background: var(--btn); color: var(--ink); margin: 1px; }
+.mini:hover { filter: brightness(1.3); } .mini.lit { outline: 2px solid var(--gold); } .mini.stop { background: var(--stop); } .mini.go { background: var(--go); }
+.mini.hit { filter: brightness(1.6); }
+select.mini { padding: 3px 4px; }
+.empty { color: var(--muted); padding: 10px 2px; }
+.log { background: var(--well); border-radius: 10px; padding: 10px 12px; font-size: 14px; color: var(--muted); height: 220px; overflow-y: auto; }
+.log p { margin: 0 0 3px; } .log .bad { color: var(--danger); } .log .ok { color: var(--ink); }
+.sayrow { display: flex; gap: 8px; } .sayrow input { flex: 1; font: inherit; background: var(--well); color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: 9px 11px; min-width: 0; }
+.locked main .needs { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .btn, .bar b { transition: none; } }
+
+:root { --bg: #040a16; --panel: #0a1730; --edge: #1d3f6e; --gold: #ffe08a; --ink: #f0f8ff; --muted: #9fbbd8; --sky: #9be8ff; --safe: #7ef0c8; --danger: #ff6a5a;
+  --well: #06101f; --btn: #14315a; --glow1: #1c4f8a; --glow2: #0a1c38; --h2: #9be8ff; --lit: #1f6f9a; --lit-glow: rgba(155,232,255,.55);
+  --title: "Cinzel Decorative", Georgia, serif; --title-w: 700; --title-ls: .04em; --h2-size: 19px; --go: #1d6a5a; --stop: #7a2a2a; --warn: #6a5a1c; --skyb: #1a4a7a; }
+h1 { color: #d8f4ff; text-shadow: 0 0 22px rgba(120,210,255,.75); font-size: 38px; }
+.chip.idle { background: #1c2c44; color: var(--muted); } .chip.over { background: #4a3a10; color: var(--gold); }
+.build-on { background: var(--go) !important; } .build-off { background: #5a2226 !important; }
+.sayrow button { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 8px; padding: 9px 18px; background: var(--btn); color: var(--ink); }
+</style>
+</head>
+<body>
+<script>
+/* ==========================================================================
+   Host-remote core, classic look.
+   Joins the game's MML document the same way the world does (networked-dom-v0.1,
+   a JSON websocket), finds the hidden remote board by its ids, "clicks" its keys
+   (PIN first, then commands with a number typed on the arg keys) - or, for games
+   with a typed host prompt, types "<PIN> <command>" into it - and shows what the
+   game sends back on the board's data-* attributes.
+   ========================================================================== */
+(function () {
+  "use strict";
+  function h(tag, props) {
+    const e = document.createElement(tag);
+    if (props) for (const k in props) {
+      const v = props[k];
+      if (v === undefined || v === null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.startsWith("on") && typeof v === "function") e.addEventListener(k.slice(2), v);
+      else if (k === "style" && typeof v === "object") Object.assign(e.style, v);
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (let i = 2; i < arguments.length; i++) add(e, arguments[i]);
+    return e;
+  }
+  function add(e, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) { c.forEach((x) => add(e, x)); return; }
+    e.appendChild(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  function setText(e, t) { t = t === undefined || t === null ? "" : String(t); if (e.textContent !== t) e.textContent = t; }
+  function clock(ms) {
+    if (!(ms >= 0)) return "--:--";
+    const s = Math.ceil(ms / 1000), m = Math.floor(s / 60), r = s % 60;
+    return m >= 60 ? Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0") + ":" + String(r).padStart(2, "0") : m + ":" + String(r).padStart(2, "0");
+  }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } return null; }
+  // reuse rows by key so their buttons survive the once-a-second refresh
+  function keyed(container, items, keyOf, create, update) {
+    const map = container._keyed || (container._keyed = new Map());
+    const seen = new Set(); let prev = null;
+    items.forEach((it, i) => {
+      const k = String(keyOf(it, i)); seen.add(k);
+      let row = map.get(k);
+      if (!row) { row = create(it, i); map.set(k, row); }
+      update(row, it, i);
+      const want = prev ? prev.nextSibling : container.firstChild;
+      if (row.el !== want) container.insertBefore(row.el, want);
+      prev = row.el;
+    });
+    map.forEach((row, k) => { if (!seen.has(k)) { row.el.remove(); map.delete(k); } });
+  }
+  const BADWORDS = /LOCKED - TYPE|WRONG|^NO |\bNO |NOT |UNKNOWN|PICK |ALREADY|CAN'T|NOBODY|NOTHING|TRY:|ERROR|MUST|ONLY /;
+
+  window.Remote = { h, setText, clock, keyed, start };
+
+  function start(cfg) {
+    const R = { cfg, data: {}, dataAt: {}, h, setText, clock, keyed };
+    const KEY = cfg.key + "-remote-";
+    let ws = null, want = false, retry = 0, retryT = 0;
+    let unlocked = false, unlockT = 0, unlocking = false;
+    let nodes = new Map(), byId = new Map(), boardNode = null, boardAttrs = null, sawSnapshot = false;
+    let ackSeen = -1;
+    let offset = 0, renderQueued = false;
+
+    // ---------------- page ----------------
+    document.title = cfg.title + " - host remote";
+    const dot = h("span", { class: "dot" });
+    const urlIn = h("input", { id: "url", type: "text", spellcheck: "false", autocomplete: "off", placeholder: "wss://… the same address your world uses for " + cfg.title, "aria-label": cfg.title + " document address" });
+    const pinIn = h("input", { id: "pin", type: "text", inputmode: "numeric", autocomplete: "off", "aria-label": "Host code" });
+    const goBtn = h("button", { id: "go", type: "button", text: "Connect" });
+    const stateEl = h("div", { class: "state", text: "Not connected." });
+    const logEl = h("div", { class: "log" });
+    R.left = h("section"); R.right = h("aside");
+    const wrap = h("div", { class: "wrap locked" },
+      h("header", null, h("h1", { text: cfg.title }), h("div", { class: "tag", text: cfg.tag || "Host remote. Run the game from anywhere while you play." })),
+      h("section", { class: "link", "aria-label": "Connection" }, dot, urlIn, h("label", { for: "pin", text: "PIN" }), pinIn, goBtn, stateEl),
+      h("main", null, R.left, R.right));
+    document.body.appendChild(wrap);
+    const qs = new URLSearchParams(location.search);
+    urlIn.value = qs.get("url") || store(KEY + "url") || "";
+    pinIn.value = qs.get("pin") || store(KEY + "pin") || cfg.pin || "";
+    goBtn.addEventListener("click", () => (want ? disconnect() : connect()));
+    [urlIn, pinIn].forEach((i) => i.addEventListener("keydown", (e) => { if (e.key === "Enter" && !want) connect(); }));
+
+    let lastLog = "", lastLogAt = 0;
+    function log(msg, kind, dedupe) {
+      if (dedupe && msg === lastLog && Date.now() - lastLogAt < 4000) return;      // the game's event line often repeats its reply
+      lastLog = msg; lastLogAt = Date.now();
+      const p = h("p", { class: kind || "", text: new Date().toLocaleTimeString() + "  " + msg });
+      const near = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 30;
+      logEl.appendChild(p);
+      while (logEl.childNodes.length > 300) logEl.removeChild(logEl.firstChild);
+      if (near) logEl.scrollTop = logEl.scrollHeight;
+    }
+    function setState(text, kind) { stateEl.textContent = text; stateEl.className = "state" + (kind === "bad" ? " bad" : ""); dot.className = "dot" + (kind ? " " + kind : ""); }
+    function setGo() { goBtn.textContent = want ? "Disconnect" : "Connect"; goBtn.className = want ? "off" : ""; wrap.classList.toggle("locked", !unlocked); }
+    R.log = log;
+    R.event = (t) => log(t, "", true);           // the game's own event line, skipped if it just said the same
+
+    // ---------------- connection ----------------
+    function normUrl(u) {
+      u = u.trim();
+      if (/^https?:\/\//i.test(u)) u = u.replace(/^http/i, "ws");
+      if (!/^wss?:\/\//i.test(u)) u = "wss://" + u;
+      return u;
+    }
+    function connect() {
+      if (!urlIn.value.trim()) { setState("Paste the wss:// address your world uses for " + cfg.title + " first.", "bad"); urlIn.focus(); return; }
+      if (!/^[0-9]+$/.test(pinIn.value.trim())) { setState("Type the PIN - the game's host code (numbers only).", "bad"); pinIn.focus(); return; }
+      store(KEY + "url", urlIn.value.trim()); store(KEY + "pin", pinIn.value.trim());
+      want = true; retry = 0; open(normUrl(urlIn.value));
+    }
+    function disconnect() {
+      want = false; clearTimeout(retryT); clearTimeout(unlockT);
+      if (ws) { const s = ws; ws = null; try { s.close(); } catch (e) {} }
+      unlocked = false; setGo(); setState("Not connected."); log("Disconnected.");
+    }
+    function open(u) {
+      clearTimeout(retryT);
+      if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} }
+      nodes = new Map(); byId = new Map(); boardNode = null; boardAttrs = null; sawSnapshot = false; unlocked = false; unlocking = false;
+      setGo(); setState(retry ? "Reconnecting…" : "Connecting…", "wait");
+      log("Connecting to " + u);
+      let sock;
+      try { sock = new WebSocket(u, "networked-dom-v0.1"); }
+      catch (e) { setState("That isn't a usable address: " + e.message, "bad"); want = false; setGo(); return; }
+      ws = sock;
+      sock.onopen = () => { if (ws === sock) { retry = 0; log("Connected (networked-dom-v0.1)."); } };
+      sock.onmessage = (ev) => { if (ws !== sock) return; let m; try { m = JSON.parse(ev.data); } catch (e) { return; } (Array.isArray(m) ? m : [m]).forEach(onMsg); };
+      sock.onclose = (ev) => {
+        if (ws !== sock) return;
+        ws = null; unlocked = false; setGo();
+        if (!want) return;
+        retry++;
+        const wait = Math.min(10000, 1000 * Math.pow(1.6, retry));
+        const msg = sawSnapshot ? "Lost the connection - trying again in " + Math.round(wait / 1000) + " s." :
+          "Couldn't reach " + cfg.title + " (" + (ev.code || "no answer") + "). Is the address right, and is the game deployed? Trying again in " + Math.round(wait / 1000) + " s.";
+        setState(msg, "bad"); log(msg, "bad");
+        retryT = setTimeout(() => { if (want) open(u); }, wait);
+      };
+    }
+    function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } return false; }
+
+    // ---------------- mirror: ids, plus the board's attributes ----------------
+    function addNode(n, parent) {
+      if (!n || n.type !== "element") { if (n) nodes.set(n.nodeId, { parent, kids: [] }); return; }
+      const id = n.attributes && n.attributes.id;
+      const rec = { parent, kids: [], id: id || null };
+      nodes.set(n.nodeId, rec);
+      if (id) byId.set(id, n.nodeId);
+      if (id === cfg.boardId) { boardNode = n.nodeId; boardAttrs = Object.assign({}, n.attributes); boardAppeared(); }
+      (n.children || []).forEach((c) => { rec.kids.push(c.nodeId); addNode(c, n.nodeId); });
+    }
+    function dropNode(id) {
+      const rec = nodes.get(id); if (!rec) return;
+      rec.kids.forEach(dropNode);
+      if (rec.id && byId.get(rec.id) === id) byId.delete(rec.id);
+      if (id === boardNode) { boardNode = null; boardAttrs = null; }
+      nodes.delete(id);
+    }
+    function onMsg(m) {
+      switch (m.type) {
+        case "snapshot":
+          nodes = new Map(); byId = new Map(); boardNode = null; boardAttrs = null; sawSnapshot = true;
+          addNode(m.snapshot, null);
+          log("Got the " + cfg.title + " document (" + nodes.size + " parts).");
+          afterSnapshot(); break;
+        case "childrenChanged": {
+          const p = nodes.get(m.nodeId);
+          (m.removedNodes || []).forEach((id) => { dropNode(id); if (p) p.kids = p.kids.filter((k) => k !== id); });
+          (m.addedNodes || []).forEach((c) => { addNode(c, m.nodeId); if (p) p.kids.push(c.nodeId); });
+          break;
+        }
+        case "attributeChange": {
+          const rec = nodes.get(m.nodeId); if (!rec) break;
+          if (m.attribute === "id") { if (rec.id) byId.delete(rec.id); rec.id = m.newValue; if (m.newValue) byId.set(m.newValue, m.nodeId); }
+          if (m.nodeId === boardNode) {
+            if (m.newValue === null) delete boardAttrs[m.attribute]; else boardAttrs[m.attribute] = m.newValue;
+            if (m.attribute.startsWith("data-")) dataChanged(m.attribute.slice(5), m.newValue);
+          }
+          break;
+        }
+        case "ping": send({ type: "pong", pong: m.ping }); break;
+        case "error": log("Document error: " + m.message, "bad"); break;
+        case "warning": log("Document warning: " + m.message); break;
+      }
+    }
+    function afterSnapshot() {
+      if (cfg.mode === "prompt") {
+        if (!byId.has(cfg.promptId)) { setState("Connected, but this document has no " + cfg.title + " host prompt. Is it the right address (" + cfg.doc + ")?", "bad"); return; }
+      } else if (boardNode === null) {
+        setState("Connected, but this document has no " + cfg.title + " remote board. Is it the right address (" + cfg.doc + ")?", "bad"); return;
+      }
+      unlock();
+    }
+    function boardAppeared() { for (const k in boardAttrs) if (k.startsWith("data-")) dataChanged(k.slice(5), boardAttrs[k], true); }
+    function dataChanged(k, v, initial) {
+      if (k === "ack") { onAck(v, initial); return; }
+      let val = v;
+      if (typeof v === "string") { try { val = JSON.parse(v); } catch (e) { val = v; } }
+      R.data[k] = val; R.dataAt[k] = Date.now();
+      if (val && typeof val === "object" && typeof val.now === "number") offset = val.now - Date.now();
+      queueRender();
+    }
+
+    // ---------------- unlocking ----------------
+    function unlock() {
+      const pin = pinIn.value.trim();
+      unlocking = true;
+      setState("Connected - unlocking with the PIN…", "wait");
+      if (cfg.mode === "prompt") prompt(cfg.promptId, pin + " remote");
+      else { click(cfg.prefix + "-key-C", true); for (const d of pin) click(cfg.prefix + "-key-" + d, true); }
+      clearTimeout(unlockT);
+      unlockT = setTimeout(() => {
+        if (unlocked) return;
+        unlocking = false;
+        setState("Connected, but the game didn't unlock. Check the PIN is the host code in " + cfg.doc + " (" + cfg.pin + " unless you changed it), then reconnect.", "bad");
+        log("Not unlocked - check the PIN.", "bad");
+      }, 5000);
+    }
+    function gotUnlocked() {
+      unlocked = true; unlocking = false; clearTimeout(unlockT); setGo();
+      setState("Connected and unlocked - you're running " + cfg.title + ".", "on");
+      log("PIN accepted - you're in control.", "ok");
+      queueRender();
+    }
+    function onAck(v, initial) {
+      let a; try { a = JSON.parse(v); } catch (e) { return; }
+      if (!a) return;
+      const list = (a.l && a.l.length ? a.l : [{ n: a.n, t: a.t }]);
+      if (initial && ackSeen < 0) {           // what was there before we came: not ours
+        ackSeen = a.n;
+        if (cfg.mode === "prompt" && unlocking && list.some((x) => /^UNLOCKED/.test(String(x.t)))) gotUnlocked();
+        return;
+      }
+      list.filter((x) => x.n > ackSeen).sort((p, q) => p.n - q.n).forEach((x) => {
+        const t = String(x.t);
+        if (!unlocked && /^UNLOCKED/.test(t)) { if (unlocking) gotUnlocked(); return; }
+        if (!unlocked && /WRONG (PIN|CODE)/.test(t)) {
+          if (unlocking) { unlocking = false; clearTimeout(unlockT); setState("Connected, but that PIN is wrong. Fix it, then reconnect.", "bad"); log("Wrong PIN.", "bad"); }
+          return;
+        }
+        if (unlocked) log(t, BADWORDS.test(t.replace(/^[A-Z0-9]+: /, "")) ? "bad" : "ok");
+      });
+      ackSeen = Math.max(ackSeen, a.n);
+    }
+
+    // ---------------- sending ----------------
+    function click(id, quiet) {
+      const nid = byId.get(id);
+      if (nid === undefined) { if (!quiet) log("This version of the game has no '" + id + "' button.", "bad"); return false; }
+      return send({ type: "event", nodeId: nid, name: "click", bubbles: true, params: {} });
+    }
+    function prompt(id, value) {
+      const nid = byId.get(id);
+      if (nid === undefined) { log("The host prompt is missing from this document.", "bad"); return false; }
+      return send({ type: "event", nodeId: nid, name: "prompt", bubbles: true, params: { value } });
+    }
+    R.cmd = function (name, arg) {
+      if (!unlocked) { log("Not unlocked yet.", "bad"); return false; }
+      const p = cfg.prefix;
+      click(p + "-arg-C", true);
+      if (arg !== undefined && arg !== null && arg !== "") {
+        const s = String(arg);
+        if (!/^[0-9]+$/.test(s)) { log("That needs a whole number.", "bad"); return false; }
+        for (const d of s) click(p + "-arg-" + d, true);
+      }
+      return click(p + "-cmd-" + name);
+    };
+    R.say = function (text) {
+      if (!unlocked) { log("Not unlocked yet.", "bad"); return false; }
+      return prompt(cfg.promptId, pinIn.value.trim() + " " + text);
+    };
+    R.serverNow = () => Date.now() + offset;
+    R.age = (k) => (R.dataAt[k] ? Date.now() - R.dataAt[k] : 0);
+
+    // ---------------- building blocks (the classic look) ----------------
+    function hit(b) { b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 160); }
+    R.panel = function (parent, title, note) {
+      const n = h("span", { class: "note", text: note || "" });
+      const p = h("div", { class: "panel" }, h("h2", null, title, " ", n));
+      parent.appendChild(p); p.note = n; return p;
+    };
+    R.h3 = function (parent, text) { const now = h("span", { class: "now" }); const e = h("h3", null, text, now); parent.appendChild(e); e.now = now; return e; };
+    R.note = function (parent, parts) { const p = h("p", { class: "note" }); (Array.isArray(parts) ? parts : [parts]).forEach((x) => p.append(x && x.b ? h("b", { text: x.b }) : x)); parent.appendChild(p); return p; };
+    R.grid = function (parent, cls) { const g = h("div", { class: "grid " + (cls || "") }); parent.appendChild(g); return g; };
+    // a big button: label + small line. o.cls = b-go / b-stop / b-warn / b-sky / big1, o.confirm = question to ask first
+    R.btn = function (parent, label, sub, fn, o) {
+      o = o || {};
+      const subEl = h("small", { text: sub || "" });
+      const b = h("button", { class: "btn " + (o.cls || ""), type: "button", title: o.title }, h("span", { text: label }), sub !== null ? subEl : null);
+      b.addEventListener("click", () => {
+        if (o.confirm) { const q = typeof o.confirm === "function" ? o.confirm() : o.confirm; if (q && !window.confirm(q)) return; }
+        if (fn() !== false) hit(b);
+      });
+      b.sub = subEl; b.lab = b.firstChild;
+      if (parent) parent.appendChild(b);
+      return b;
+    };
+    R.lit = function (b, on) { b.classList.toggle("lit", !!on); };
+    R.mini = function (parent, label, fn, o) {
+      o = o || {};
+      const b = h("button", { class: "mini " + (o.cls || ""), type: "button", text: label, title: o.title });
+      b.addEventListener("click", () => { if (o.confirm) { const q = typeof o.confirm === "function" ? o.confirm() : o.confirm; if (q && !window.confirm(q)) return; } if (fn() !== false) hit(b); });
+      if (parent) parent.appendChild(b);
+      return b;
+    };
+    // a row of value buttons; the current value is lit. values: [value, label, sub]
+    R.choices = function (parent, title, values, fn, fmt) {
+      const head = R.h3(parent, title);
+      const g = R.grid(parent, "narrow");
+      const bs = values.map(([v, label, sub]) => { const b = R.btn(g, label, sub || "", () => fn(v)); b.v = v; return b; });
+      return {
+        set(cur) {
+          let any = false;
+          bs.forEach((b) => { const on = b.v === cur; R.lit(b, on); any = any || on; });
+          setText(head.now, cur === undefined || cur === null || any ? "" : "now " + (fmt ? fmt(cur) : cur));
+        },
+      };
+    };
+    // label  [-]  value  [+]  (with an optional reset)
+    R.stepper = function (parent, label, dec, inc, reset, o) {
+      o = o || {};
+      const val = h("span", { class: "val" });
+      const row = h("div", { class: "stepper" }, h("span", { class: "lab", text: label }),
+        R.btn(null, "−", null, dec, { cls: o.cls }), val, R.btn(null, "+", null, inc, { cls: o.cls }));
+      if (reset) row.appendChild(R.btn(null, "Reset", null, reset));
+      if (o.sub) row.appendChild(h("span", { class: "note", style: { margin: 0 }, text: o.sub }));
+      parent.appendChild(row);
+      return { set(v) { setText(val, v); } };
+    };
+    R.stats = function (parent, pairs) {
+      const box = h("div", { class: "stats" }); const cells = {};
+      pairs.forEach(([k, label]) => { const b = h("b", { text: "-" }); cells[k] = b; box.appendChild(h("div", { class: "stat" }, h("span", { text: label }), b)); });
+      parent.appendChild(box); return cells;
+    };
+    R.table = function (parent, heads, emptyText) {
+      const tb = h("tbody");
+      const empty = h("tr", null, h("td", { colspan: heads.length, class: "empty", text: emptyText || "Nobody yet." }));
+      parent.appendChild(h("div", { class: "tablewrap" }, h("table", null, h("thead", null, h("tr", null, heads.map((t) => h("th", { text: t })))), tb)));
+      const rows = h("tbody"); // keyed rows live in tb; the empty row is shown when there are none
+      return {
+        tb, rows,
+        render(items, keyOf, create, update) {
+          if (!items.length) { if (tb._keyed) { tb._keyed.forEach((r) => r.el.remove()); tb._keyed.clear(); } if (!empty.parentNode) tb.appendChild(empty); return; }
+          if (empty.parentNode) empty.remove();
+          keyed(tb, items, keyOf, create, update);
+        },
+      };
+    };
+
+    // ---------------- render loop ----------------
+    function queueRender() { if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; doRender(); }); }
+    function doRender() { try { cfg.render && cfg.render(R); } catch (e) { console.error(e); } }
+    R.refresh = queueRender;
+    setInterval(doRender, 500);
+    window.__remote = R;
+    cfg.build && cfg.build(R);
+    // the log goes last on the right
+    const lp = R.panel(R.right, "Log"); lp.appendChild(logEl);
+    if (!urlIn.value) log("Paste the wss:// address and press Connect.");
+    if (qs.get("url") && qs.get("auto") !== "0" && pinIn.value) connect();
+    return R;
+  }
+})();
+
+</script>
+<script>
+/* THE ICE CASTLE - host remote (same remote core as the Spire / Dippy's Lost Crown / Deep Freeze remotes).
+   Types "<PIN> <command>" into the castle's host prompt (ic-host); the castle answers on its remote board (ic-remote), which only
+   remotes ever receive (visible-to). PIN = HOST_CODE in ice_castle.html, 4237 unless you changed it.
+   LIVE BUILD: the document starts as one small ice crystal. Press LIVE BUILD to stream the whole castle in; press again to fold it away. */
+(function () {
+  const { h, setText, clock } = Remote;
+  const FLOORS = [[1, "1  GRAND HALL", "entrance hall + imperial stair"], [2, "2  LIVING FLOOR", "salon, music room, library, bedchamber + bath, banquet hall"],
+                  [3, "3  GREAT HALL", "the throne room - the raid opens it into the arena"]];
+  const ui = {};
+  Remote.start({
+    key: "ic", title: "Ice Castle", doc: "ice_castle.html", boardId: "ic-remote", prefix: "ic", pin: "4237", mode: "prompt", promptId: "ic-host",
+    tag: "Host remote. Raise the castle, run the raid, move the lift - from anywhere.",
+    build(R) {
+      // ---- LIVE BUILD
+      let p = R.panel(R.left, "Live build", "the castle starts as one small ice crystal");
+      let g = R.grid(p);
+      ui.buildB = R.btn(g, "LIVE BUILD", "raise the whole castle", () => R.say(ui.built ? "unbuild" : "build"),
+        { cls: "big1", confirm: () => (ui.built ? "Fold the whole castle back into the ice crystal? Everyone inside drops to the ground." : "") });
+      ui.buildNote = R.note(p, "");
+
+      // ---- THE RAID
+      p = R.panel(R.left, "The raid - the Crystal Empress", "the top of the castle opens into a 116 m arena of flying platforms");
+      ui.rChip = h("span", { class: "chip" }); ui.rBig = h("span", { class: "big" }); ui.rWhat = h("span", { class: "note", style: { margin: 0 } });
+      p.append(h("div", { class: "statusline" }, ui.rChip, ui.rBig, ui.rWhat));
+      ui.rst = R.stats(p, [["n", "Raiders"], ["alive", "Still up"], ["dead", "Frozen"], ["hp", "Her life"], ["stage", "Stage"], ["lances", "Gold lances"], ["plats", "Platforms"], ["t", "Time"]]);
+      g = R.grid(p);
+      ui.rStart = R.btn(g, "START THE RAID", "the crown lifts, the arena opens, 45 s to read the rules and board", () => R.say("raid start " + (ui.rdiff || "normal")),
+        { cls: "b-go big1", confirm: "Start the raid? Everyone should be in the Great Hall (floor 3). Its walls and roof lift into the sky and the floor opens out into the arena." });
+      ui.rGo = R.btn(g, "SPIKES IN 10 s", "end boarding early - the floor turns to spikes in 10 s", () => R.say("raid go"), { cls: "b-sky big1" });
+      ui.rMore = R.btn(g, "+15 s BOARDING", "more time to read the rules and get on", () => R.say("raid more"), { cls: "b-sky" });
+      R.btn(g, "STOP THE RAID", "the arena folds, the crown comes back down", () => R.say("raid stop"), { cls: "b-stop big1", confirm: "Stop the raid now? Nobody wins and the arena folds back into the castle." });
+      ui.rDiff = R.choices(p, "Difficulty (change it any time)", [["easy", "EASY", "slow attacks, long warnings, no storm"], ["normal", "NORMAL", "standard"], ["hard", "HARD", "faster, more platforms hit"], ["brutal", "BRUTAL", "relentless, 2 shatter storms"]], (v) => R.say("raid " + v));
+      R.h3(p, "Make it easier or harder right now");
+      g = R.grid(p);
+      R.btn(g, "HER LIFE -10%", "help the raiders", () => R.say("raid hp-"), { cls: "b-go" });
+      R.btn(g, "HER LIFE +10%", "make it last longer", () => R.say("raid hp+"), { cls: "b-warn" });
+      R.btn(g, "FREE EVERYONE", "every frozen player is freed (ice lifts carry them up)", () => R.say("raid revive"), { cls: "b-go" });
+      R.btn(g, "LIGHT THE BEACON", "the gold step at her face lights now", () => R.say("raid beacon"), { cls: "b-go" });
+      ui.rPause = R.btn(g, "PAUSE HER ATTACKS", "", () => R.say(ui.rpaused ? "raid resume" : "raid pause"), { cls: "b-sky" });
+      R.h3(p, "Send an attack now");
+      g = R.grid(p);
+      R.btn(g, "ATTACK NOW", "a random attack straight away", () => R.say("raid attack"), { cls: "b-warn" });
+      R.btn(g, "ICE WISPS", "wisps hunt the players on platforms", () => R.say("raid wisps"), { cls: "b-warn" });
+      R.btn(g, "SHATTER STORM", "EVERY platform breaks - everyone glides (use sparingly)", () => R.say("raid storm"), { cls: "b-stop", confirm: "Shatter EVERY platform? Everyone has to glide until they re-form." });
+      ui.rAtk = R.choices(p, "Or pick her attack", [["slam", "FIST SLAM", "both fists on the busiest platforms"], ["swipe", "SIDE SWIPE", "a hand swings flat across a ring - jump or be slapped off"], ["rain", "ICICLES", "she punches the sky - icicles fall"], ["sweep", "SWEEP", "an arm across one whole side"], ["crowd", "FROST BEAMS", "beams at the fullest platforms"], ["lance", "SMASH THE GOLD", "her fists go for the gold platforms"]], (v) => R.say("raid attack " + v));
+      g = R.grid(p);
+      ui.rRules = R.btn(g, "RULES IN THE GREAT HALL", "two rules tablets - for before the raid", () => R.say("raid rules " + (ui.rrules ? "off" : "on")), { cls: "b-sky" });
+      ui.rSfx = R.btn(g, "RAID SOUNDS: ON", "cracks, shatters, the win fanfare", () => R.say("raid sound " + (ui.rsfx ? "off" : "on")), { cls: "b-sky" });
+      ui.rMus = R.btn(g, "RAID MUSIC: ON", "Carol of the Bells - a personal speaker over every player while the raid runs", () => R.say("raid music " + (ui.rmus ? "off" : "on")), { cls: "b-sky" });
+      ui.rMusDn = R.btn(g, "MUSIC QUIETER", "-10%", () => R.say("raid music down"), { cls: "b-sky" });
+      ui.rMusUp = R.btn(g, "MUSIC LOUDER", "+10%", () => R.say("raid music up"), { cls: "b-sky" });
+      R.note(p, [{ b: "How it plays. " }, "Everything that can be stood on reports who is on it: the floor, every platform, frozen players' roofs and the beacon. ",
+        { b: "Floor = ice spikes" }, " (once armed): touch it and you are frozen in an ice cell with FROZEN over it; inside, only you see YOU ARE FROZEN. ",
+        "No coloured danger tiles - she shows what is coming: a frost-charged fist over a platform, icicles forming in the sky, frost rising from the floor (Frost Wave: climb high). Anyone still on a platform she hits is frozen in place. ", { b: "Gold" }, " platforms (gold arrows over them) charge a lance in 3 s alone, faster with friends; after a slam her glowing fist can be stood on to hurt her. ", { b: "Ice wisps" }, " hunt players on platforms. ",
+        { b: "Rescue: " }, "land on a frozen friend's gold roof for 2 s; or reach the beacon at her face to free everyone. ",
+        "Her life is set by the number of raiders when the spikes arm. The banners round the rim say what is happening and carry her life bar."]);
+
+      // ---- status
+      p = R.panel(R.left, "The castle");
+      ui.phase = h("span", { class: "chip" }); ui.big = h("span", { class: "big" }); ui.what = h("span", { class: "note", style: { margin: 0 } });
+      p.append(h("div", { class: "statusline" }, ui.phase, ui.big, ui.what));
+      ui.st = R.stats(p, [["up", "Up for"], ["lift", "Lift is at"], ["pianos", "Pianos"], ["harps", "Harps"]]);
+      R.note(p, ["The front of the castle faces the spot where you placed the crystal: its grand stairs start about 20 m ahead of you and the keep stands 118 m ahead. ",
+        "Every piano key and harp string is clickable by any player."]);
+
+      // ---- the lift: only the host moves it
+      p = R.panel(R.left, "Snowflake lift", "only you can move it - there are no buttons in the world");
+      ui.floor = R.choices(p, "Send it to a floor", FLOORS, (v) => R.say("lift " + v));
+      g = R.grid(p); g.style.marginTop = "10px";
+      ui.liftB = R.btn(g, "TOUR: OFF", "", () => R.say("lift " + (ui.lift ? "off" : "on")), { cls: "b-sky" });
+      ui.chimeB = R.btn(g, "ARRIVAL CHIME: OFF", "", () => R.say("chime " + (ui.chime ? "off" : "on")), { cls: "b-sky" });
+      ui.liftNote = R.note(p, "");
+
+      // ---- the Great Hall
+      p = R.panel(R.left, "Great Hall", "floor 3 - the throne and the raid floor");
+      g = R.grid(p);
+      ui.sealB = R.btn(g, "CAGE: OPEN", "", () => R.say("seal " + (ui.seal ? "off" : "on")), { cls: "b-warn big1", confirm: () => (ui.seal ? "" : "Cage the Great Hall? Everyone inside is shut in until you open it again.") });
+      R.note(p, "Caging grows a wall of ice across each of the Great Hall's four balcony doors and freezes a sheet of ice over the lift shaft and the stair opening, so nobody can leave the hall (for a raid). Press again to melt it all. Bring everyone up first.");
+
+      // ---- weather
+      p = R.panel(R.left, "Sky, snow and wind", "all optional - the Glacia biome already has its own sky");
+      g = R.grid(p);
+      ui.skyB = R.btn(g, "NIGHT SKY", "", () => R.say("sky " + (ui.sky ? "off" : "on")), { cls: "b-sky" });
+      ui.snowB = R.btn(g, "SNOWFALL", "", () => R.say("snow " + (ui.snow ? "off" : "on")),
+        { cls: "b-sky", confirm: () => (ui.snow ? "" : "Snowfall adds about 104,000 triangles, which takes the castle over 1,000,000 while it is on. Turn it on anyway?") });
+      ui.windB = R.btn(g, "WIND SOUND", "", () => R.say("wind " + (ui.wind ? "off" : "on")), { cls: "b-sky" });
+      R.note(p, [{ b: "NIGHT SKY" }, " puts the castle's own frozen night dome and auroras over the build (about 19,000 triangles) - leave it off in a biome with a good sky. ",
+        { b: "SNOWFALL" }, " is heavy: with it on the castle is above the 1,000,000 triangle mark. ", { b: "WIND SOUND" }, " is a looping cold wind around the plinth and the terraces - it starts OFF."]);
+
+      // ---- lag help
+      p = R.panel(R.left, "If people lag", "nobody falls, nothing they can click is removed");
+      g = R.grid(p);
+      ui.liteB = R.btn(g, "LITE MODE", "drop icicles, chandeliers, crystals, snow + diamond dust", () => R.say("lite " + (ui.lite ? "off" : "on")), { cls: "b-sky big1" });
+      R.btn(g, "REFRESH", "re-send the whole castle to everyone", () => R.say("refresh"), { cls: "b-warn big1", confirm: "Re-send the whole castle to everyone? It blinks out and back for a moment." });
+
+      // ---- anything else: type a command
+      p = R.panel(R.right, "Raiders", "top damage");
+      ui.rTop = R.table(p, ["#", "Lances", "Freed", "State", "Falls"], "No raid yet.");
+      ui.rRes = R.note(p, "");
+      p = R.panel(R.right, "Type a command", "sent with your PIN");
+      const sayIn = h("input", { type: "text", spellcheck: "false", autocomplete: "off", placeholder: "build / unbuild / lite on / refresh / sky on / snow off / lift 3 / lift on / seal on / chime on / wind on", "aria-label": "Command" });
+      const go = () => { const t = sayIn.value.trim(); if (t && R.say(t) !== false) sayIn.value = ""; };
+      sayIn.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      p.append(h("div", { class: "sayrow" }, sayIn, h("button", { type: "button", text: "Send", onclick: go })));
+      R.note(p, "The same words work in the world: click the glowing crystal and type the PIN, a space, then the command.");
+
+      p = R.panel(R.right, "How to use this remote");
+      R.note(p, ["1. Place ", { b: "ice_castle.html" }, " in the world - only a small ice crystal appears.  2. Paste the same wss:// address here, type the PIN, press ", { b: "Connect" },
+        ".  3. Press ", { b: "LIVE BUILD" }, " - the castle streams in for everyone.  Press it again to fold the castle back into the crystal."]);
+    },
+    render(R) {
+      const G = R.data.game; if (!G) return;
+      ui.built = !!G.built; ui.lite = !!G.lite; ui.sky = !!G.sky; ui.snow = !!G.snow; ui.wind = !!G.wind; ui.lift = !!G.lift; ui.chime = !!G.chime; ui.seal = !!G.seal;
+      setText(ui.buildB.lab, G.built ? "LIVE BUILD: ON" : "LIVE BUILD: OFF");
+      setText(ui.buildB.sub, G.built ? "press to fold it back into the ice crystal" : "raise the whole castle");
+      ui.buildB.classList.toggle("build-on", !!G.built); ui.buildB.classList.toggle("build-off", !G.built);
+      setText(ui.buildNote, G.built ? "The Ice Castle is up." + (G.err ? "   Last error: " + G.err : "") : "Only the ice crystal is in the world. Press LIVE BUILD once it's placed." + (G.err ? "   Last error: " + G.err : ""));
+      setText(ui.phase, G.built ? "CASTLE IS UP" : "NOT BUILT"); ui.phase.className = "chip " + (G.built ? "up" : "bad");
+      setText(ui.big, G.online || 0); setText(ui.what, "in the world");
+      const mins = G.built && G.builtAt && G.now ? Math.max(0, Math.floor((G.now - G.builtAt) / 60000)) : null;
+      setText(ui.st.up, mins === null ? "-" : mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60) + " min" : mins + " min");
+      setText(ui.st.lift, G.built ? (G.liftMoving ? "moving" : "floor " + (G.liftFloor || 1)) : "-");
+      setText(ui.st.pianos, G.built ? G.pianos || 0 : "-"); setText(ui.st.harps, G.built ? G.harps || 0 : "-");
+      setText(ui.liftB.lab, G.lift ? "TOUR: ON" : "TOUR: OFF"); setText(ui.liftB.sub, G.lift ? "it visits every floor by itself - press to stop" : "it stays put until you send it"); R.lit(ui.liftB, !!G.lift);
+      setText(ui.chimeB.lab, G.chime ? "ARRIVAL CHIME: ON" : "ARRIVAL CHIME: OFF"); setText(ui.chimeB.sub, G.chime ? "a chime when the lift arrives" : "silent"); R.lit(ui.chimeB, !!G.chime);
+      ui.floor.set(G.built && !G.liftMoving ? G.liftFloor : undefined);
+      setText(ui.liftNote, !G.built ? "The lift arrives with the castle." : G.liftMoving ? "The lift is moving." : "The lift is waiting at floor " + (G.liftFloor || 1) + ". It does not move until you send it.");
+      { const Q = G.raid || { ph: "idle" }, on = Q.ph === "fight", RP = { idle: ["NO RAID", "idle"], board: ["BOARDING", "count"], fight: ["FIGHT", "play"], won: ["RAID WON", "up"], lost: ["RAID LOST", "bad"], folding: ["CLOSING", "count"], stopping: ["CLOSING", "count"] }[Q.ph] || [String(Q.ph).toUpperCase(), ""];
+        ui.rdiff = Q.diff || "normal"; ui.rpaused = !!Q.paused; ui.rsfx = Q.sfx !== false; ui.rrules = !!Q.rules;
+        setText(ui.rChip, RP[0]); ui.rChip.className = "chip " + RP[1];
+        setText(ui.rBig, Q.ph === "board" ? Q.board + " s" : Q.hpMax ? Math.round(100 * Q.hp / Q.hpMax) + "%" : "-");
+        setText(ui.rWhat, Q.ph === "board" ? "to board - " + (Q.seen || 0) + " players in the arena" : Q.hpMax ? "of her life left" + (Q.last && on ? " - last attack: " + Q.last : "") + (Q.nova ? " - FROST NOVA COMING" : "") + (Q.wisps ? " - " + Q.wisps + " WISPS" : "") + (Q.beacon ? " - BEACON LIT" : "") : "bring everyone into the Great Hall (floor 3), then press START THE RAID");
+        const v = { n: Q.n || "-", alive: Q.n ? Q.alive : "-", dead: Q.n ? Q.dead : "-", hp: Q.hpMax ? Q.hp + " / " + Q.hpMax : "-", stage: Q.stage || "-", lances: Q.ph === "fight" ? Q.lances : "-", plats: Q.plats || "-", t: Q.ph === "fight" ? clock(Q.t * 1000) : Q.took ? clock(Q.took * 1000) : "-" };
+        for (const k in ui.rst) setText(ui.rst[k], v[k]);
+        R.lit(ui.rStart, Q.ph === "idle" || Q.ph === "won" || Q.ph === "lost"); R.lit(ui.rGo, Q.ph === "board"); R.lit(ui.rMore, Q.ph === "board"); R.lit(ui.rRules, ui.rrules); ui.rDiff.set(ui.rdiff); ui.rAtk.set(undefined);
+        setText(ui.rPause.lab, Q.paused ? "RESUME HER ATTACKS" : "PAUSE HER ATTACKS"); setText(ui.rPause.sub, Q.paused ? "she is holding back" : "the platforms keep moving"); R.lit(ui.rPause, !!Q.paused);
+        setText(ui.rSfx.lab, ui.rsfx ? "RAID SOUNDS: ON" : "RAID SOUNDS: OFF"); R.lit(ui.rSfx, ui.rsfx);
+        ui.rmus = Q.music !== false; setText(ui.rMus.lab, ui.rmus ? "RAID MUSIC: ON" : "RAID MUSIC: OFF"); R.lit(ui.rMus, ui.rmus);
+        setText(ui.rMus.sub, "Carol of the Bells at " + (Q.mvol === undefined ? 100 : Q.mvol) + "%" + (Q.ears ? " - playing for " + Q.ears + " players" : " - starts with the raid"));
+        ui.rTop.render(Q.top || [], (x) => x[0], () => { const r = { el: h("tr"), c: [0, 1, 2, 3, 4].map(() => h("td", { class: "num" })) }; r.c.forEach((c) => r.el.append(c)); return r; },
+          (r, x) => { setText(r.c[0], "#" + x[0]); setText(r.c[1], x[1]); setText(r.c[2], x[2] || ""); setText(r.c[3], x[3] ? "FROZEN" : "up"); setText(r.c[4], x[4] || ""); });
+        setText(ui.rRes, Q.ph === "won" ? "The Empress fell in " + clock((Q.took || 0) * 1000) + " by " + Q.n + " raiders." : Q.ph === "lost" ? "She froze all " + Q.n + " raiders after " + clock((Q.took || 0) * 1000) + "." : ""); }
+      setText(ui.sealB.lab, G.seal ? "CAGE: SHUT" : "CAGE: OPEN"); setText(ui.sealB.sub, G.seal ? "doors, lift shaft and stair are frozen shut - press to melt" : "press to shut everyone inside the Great Hall"); R.lit(ui.sealB, !!G.seal);
+      setText(ui.skyB.lab, G.sky ? "NIGHT SKY: ON" : "NIGHT SKY: OFF"); setText(ui.skyB.sub, G.sky ? "the castle's own night + auroras" : "using the world's sky"); R.lit(ui.skyB, !!G.sky);
+      setText(ui.snowB.lab, G.snow ? "SNOWFALL: ON" : "SNOWFALL: OFF"); setText(ui.snowB.sub, G.snow ? "heavy - over the triangle mark" : "off keeps the castle under 1,000,000"); R.lit(ui.snowB, !!G.snow);
+      setText(ui.windB.lab, G.wind ? "WIND SOUND: ON" : "WIND SOUND: OFF"); setText(ui.windB.sub, G.wind ? "cold wind round the castle" : "silent"); R.lit(ui.windB, !!G.wind);
+      setText(ui.liteB.lab, G.lite ? "LITE MODE: ON" : "LITE MODE: OFF"); R.lit(ui.liteB, !!G.lite);
+    },
+  });
+})();
+</script>
+</body>
+</html>
