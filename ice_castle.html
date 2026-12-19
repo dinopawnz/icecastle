@@ -577,32 +577,34 @@
         const A = []; R.P.forEach((q) => { if ((q.st === "in" || q.st === "dead") && (q.dmg > 0 || q.rescues + q.revs > 0)) A.push(q); });
         return A.sort((a, b) => b.dmg - a.dmg || (b.rescues + b.revs) - (a.rescues + a.revs)).slice(0, 3);
       }
-      function crownAt(q, t) {
-        // the NEWEST report of where they are wins (their platform/floor, or the position probe). Standing still sends nothing new,
-        // so the crown simply stays over them - riding along if the platform they stand on is moving
-        const pt = q.posAt || 0, wt = (R.posAt && R.posAt.get(q.id)) || 0, w = R.pos && R.pos.get(q.id);
+      // Like Emberhold's markers: the crown goes where the player's own pad last felt them. On a platform it sits INSIDE that platform's moving
+      // group, at the spot they stand on - so it rides along exactly while they stand still, with no guessing. On the floor it sits at the floor spot.
+      // It only moves when a pad reports a new spot.
+      function crownSpot(q) {
         const p = q.posSrc;
-        if (w && wt >= pt - 4000) {                    // (the probe is the true position; a pad's own report is only used when the probe has gone quiet)
-          if (p && !p.gone && q.last === p.on) {        // on a moving platform: pin the crown to their spot ON it, so it rides along when they stop
-            const b = ppos(p, wt, 0, 0), c = Math.cos(p.a * Math.PI / 180), sn = Math.sin(p.a * Math.PI / 180), dx = w[0] - b[0], dz = w[2] - b[2];
-            const k = ppos(p, t, dx * c - dz * sn, dx * sn + dz * c); return [k[0], k[1] + 3.0, k[2]]; }
-          return [w[0], w[1] + 3.0, w[2]]; } if (p && !p.gone && q.last === p.on) { const c = ppos(p, t, q.lx || 0, q.lz || 0); return [c[0], c[1] + 3.0, c[2]]; }
-        if (pt && typeof q.x === "number") return [q.x, (q.y || 0) + 3.0, q.z];
-        if (q.cell) { const c = q.cell.p && !q.cell.p.gone ? ppos(q.cell.p, t, q.cell.x, q.cell.z) : [q.cell.x, q.cell.y || 0, q.cell.z]; return [c[0], c[1] + 5.6, c[2]]; }
-        return typeof q.x === "number" && (q.x || q.z) ? [q.x, (q.y || 0) + 3.0, q.z] : null;
+        if (p && !p.gone && q.last === p.on) return { par: p.gm, x: q.lx || 0, y: 2.7, z: q.lz || 0 };
+        if (q.plat === -1 && q.posAt && typeof q.x === "number") return { par: R.G, x: q.x, y: 2.7, z: q.z };
+        if (typeof q.x === "number" && (q.x || q.z)) return { par: R.G, x: q.x, y: (q.y || 0) + 2.7, z: q.z, loose: true };      // (somewhere else - a lift, a hand: their last known spot)
+        return null;
       }
       function crowns(best) {
-        R.crowns = []; const t = now();
-        best.forEach((q, i) => { const c = crownAt(q, t); if (!c) return;
-          const g = el("m-group", { x: c[0], y: c[1], z: c[2] }, R.G), b = el("m-group", {}, g), sp = el("m-group", { sx: 0.05, sy: 0.05, sz: 0.05 }, b);
-          anim(b, "y", 0, 0.5, 1100, { pingPong: true, easing: "easeInOutSine" }); anim(sp, "ry", 0, 360, 4000);
-          model("icr_crown" + (i + 1), {}, sp); const k = i === 0 ? 1.6 : 1.3; ["sx", "sy", "sz"].forEach((a) => tween(sp, a, 0.05, k, 900, "easeOutBack"));
-          R.crowns.push({ q, g, x: c[0], y: c[1], z: c[2] }); });
+        R.crowns = [];
+        best.forEach((q, i) => { const C = { q, i, par: null, g: null, x: 0, z: 0, born: true }; R.crowns.push(C); placeCrown(C); });
         if (R.crowns.length) sfx("df_win.mp3", 0.6);
-        const follow = () => { if (!R || !R.crowns) return; const t = now();
-          R.crowns.forEach((C) => { const c = crownAt(C.q, t); if (!c || Math.hypot(c[0] - C.x, c[1] - C.y, c[2] - C.z) < 0.3) return; ["x", "y", "z"].forEach((a, j) => tween(C.g, a, [C.x, C.y, C.z][j], c[j], 500, "linear")); C.x = c[0]; C.y = c[1]; C.z = c[2]; });
-          later(500, follow); };
-        later(500, follow);
+        const follow = () => { if (!R || !R.crowns) return; R.crowns.forEach(placeCrown); later(300, follow); };
+        later(300, follow);
+      }
+      function placeCrown(C) {
+        const S = crownSpot(C.q); if (!S) { if (C.g && !C.g.parentNode) { C.g = null; C.par = null; } return; }
+        if (S.loose && C.g && C.g.parentNode) return;                          // (already showing: wait for a real spot rather than jump to an old one)
+        if (!C.g || !C.g.parentNode || C.par !== S.par) {                     // first time, or they stepped onto another platform / the floor
+          if (C.g && C.g.parentNode) C.g.remove();
+          C.par = S.par; C.x = S.x; C.z = S.z;
+          C.g = el("m-group", { x: S.x, y: S.y, z: S.z }, S.par); const b = el("m-group", {}, C.g), sp = el("m-group", {}, b);
+          anim(b, "y", 0, 0.4, 1100, { pingPong: true, easing: "easeInOutSine" }); anim(sp, "ry", 0, 360, 4000);
+          const k = C.i === 0 ? 1.6 : 1.3; model("icr_crown" + (C.i + 1), { sx: k, sy: k, sz: k }, sp);
+          return; }
+        if (Math.hypot(S.x - C.x, S.z - C.z) > 0.15) { tween(C.g, "x", C.x, S.x, 300, "linear"); tween(C.g, "z", C.z, S.z, 300, "linear"); C.x = S.x; C.z = S.z; }
       }
       function finish(result) {
         if (!R || R.ph !== "fight") return;
