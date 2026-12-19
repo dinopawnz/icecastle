@@ -401,7 +401,7 @@
       // ---------------------------------------------------------------- the raid's song (as Gravity Well's FOLLOW music): when the raid starts, every
       // player in the game gets a personal speaker, "visible-to" them alone (nobody else even loads it), kept a few metres over their head wherever
       // they go - boarding, on a platform, gliding, frozen in a cell, or watching from the ground. A position probe 400 m wide finds everyone.
-      const SONG_FILE = "ic_raid_song.mp3", SONG_VIDEO = "https://cdn.jsdelivr.net/gh/dinopawnz/icecastle@main/ic_raid_song.mp4", MUS = { on: true, pct: 100, tok: 0, mode: "video" };
+      const SONG_FILE = "ic_raid_song.mp3", SONG_VIDEO = "https://cdn.jsdelivr.net/gh/dinopawnz/icecastle@main/ic_raid_song2.mp4", SONG_MS = 164800, MUS = { on: true, pct: 100, tok: 0, mode: "video" };
       const musVol = () => String(Math.round(MUS.pct / 100 * 1000) / 1000);
       function musicOn() {
         musicOff(0); if (!R || !MUS.on) return;
@@ -409,7 +409,10 @@
         if (MUS.mode === "video") {                    // AS GRAVITY WELL DOES IT (its standard mode): the song is the soundtrack of one tiny black video hidden high over
           // the arena. Otherside plays a video's sound as media audio, not as a sound out in the world, so everybody hears it the same wherever they are -
           // on a platform, flying, falling, frozen in a cell or watching from the hall. Served by jsDelivr, like Gravity Well's.
-          M.v = el("m-video", { src: SONG_VIDEO, x: 0, y: 70, z: 0, width: 0.05, height: 0.05, loop: "true", volume: musVol(), "start-time": M.t0 }, M.g); return;
+          // (encoded exactly like Gravity Well's gw_song2.mp4: 64 x 64, 5 fps, H.264 Constrained Baseline, AAC stereo; played once through, then a fresh
+          // copy starts - not looped - just as Gravity Well plays its song)
+          const play = () => { if (R && R.mus === M) { if (M.v) M.v.remove(); M.v = el("m-video", { src: SONG_VIDEO, y: 70, width: 0.05, height: 0.05, loop: "false", volume: musVol(), "start-time": Math.round(now()) }, M.g); later(SONG_MS + 300, play); } };
+          M.vmode = true; play(); return;
         }
         R.pos.forEach((p, id) => earAt(M, id, p[0], p[1] + 3, p[2]));                   // FOLLOW mode (the backup): a personal speaker over each player's head
       }
@@ -422,7 +425,7 @@
         on(pr, "positionleave", (e) => { const d = e.detail || {}; if (R !== RR) return; R.pos.delete(d.connectionId); if (R.mus) earDrop(R.mus, d.connectionId); });
       }
       function earAt(M, id, x, y, z) {
-        if (M.v) return;
+        if (M.vmode) return;
         const a = M.ears.get(id), r = (v) => Math.round(v * 100) / 100;
         if (!a) { const n = el("m-audio", { src: url(SONG_FILE), x: r(x), y: r(y), z: r(z), loop: "true", volume: musVol(), "start-time": M.t0, "visible-to": String(id) }, M.g); n._p = [x, y, z]; M.ears.set(id, n); return; }
         const o = a._p; if (Math.hypot(x - o[0], y - o[1], z - o[2]) > 4) { a.setAttribute("x", r(x)); a.setAttribute("y", r(y)); a.setAttribute("z", r(z)); a._p = [x, y, z]; }
