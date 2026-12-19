@@ -562,7 +562,7 @@
         y0 = y0 || 0; const t = now(); let best = null, bd = 1e9;
         R.plats.forEach((p) => { if (p.gone) return; const c = ppos(p, t), d = Math.hypot(c[0] - x, c[2] - z); if (d < bd) { bd = d; best = p; } });
         let tx = x, ty = Math.max(y0, 10.5), tz = z;
-        if (best) { const tEnd = best.leg ? Math.max(t, best.leg.t0 + best.leg.dur) : t; best.pause = Math.max(best.pause, tEnd + 14000);     // it holds still (after its current move) while the lift docks
+        if (best) { const tEnd = best.leg ? Math.max(t, best.leg.t0 + best.leg.dur) : t; best.hold = tEnd + 14000; best.pause = Math.max(best.pause, best.hold);     // it holds still (after its current move) while the lift docks
           const c = ppos(best, tEnd + 1); let ux = x - c[0], uz = z - c[2], d = Math.hypot(ux, uz);
           if (d < 0.5) { const rr = Math.hypot(c[0], c[2]) || 1; ux = c[0] / rr; uz = c[2] / rr; } else { ux /= d; uz /= d; }       // (right under it: go out the far side)
           tx = c[0] + ux * (best.hw + 3.2); tz = c[2] + uz * (best.hw + 3.2); ty = c[1] + 0.5; }       // always beside it, a step above its top - never rising up through it
@@ -844,7 +844,7 @@
         }
         // platforms
         R.plats.forEach((p) => {
-          if (p.leg && t >= p.leg.t0 + p.leg.dur) { p[p.leg.k] = p.leg.to; p.leg = null; p.pause = t + rand(500, 3200) / (d.speed * stageMul()); }
+          if (p.leg && t >= p.leg.t0 + p.leg.dur) { p[p.leg.k] = p.leg.to; p.leg = null; p.pause = Math.max(p.hold || 0, t + rand(500, 3200) / (d.speed * stageMul())); }
           if (p.gone) { if (fight && t >= p.back && !R.nova && !R.storm) regen(p); return; }
           if (!p.leg && t >= p.pause && fight && !p.warn && !(p.safe && R.nova)) nextLeg(p, t);
           if (p.warn && t >= p.warn.at) { if (p.warn.swipe) { unmark(p, "warn"); knock(p); } else shatter(p, 0, true); }
