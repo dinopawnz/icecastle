@@ -765,13 +765,15 @@
       // minute across the arena, and every one of them kept costing frames until the end of the raid - the frame rate sank the longer it went on.)
       function startLoop(p, t) {
         const RG = p.RG, sp = D().speed, t0 = Math.round(now()), mot = {};
-        const axis = (k, g, attr, a, b, v, dlo, dhi) => { if (Math.abs(b - a) < 0.6) b = a + (b >= a ? 0.6 : -0.6); const one = Math.abs(b - a) / (v * sp) * 1000, dl = rand(dlo, dhi);
-          mot[k] = { a, b, D: Math.round(one * 2 + dl), dl: Math.round(dl), t0 };
-          el("m-attr-anim", { attr, start: r3(a), end: r3(b), duration: mot[k].D, loop: "true", "ping-pong": "true", "ping-pong-delay": mot[k].dl, easing: "easeInOutSine", "start-time": t0 }, g); };
+        // (plain ping-pong loops with NO pause at the ends - exactly Gravity Well's bob; a ping-pong-delay is the one thing its islands don't use,
+        // and the platforms didn't move as smoothly with it. The easing still slows them gently into every turn.)
+        const axis = (k, g, attr, a, b, v) => { if (Math.abs(b - a) < 0.6) b = a + (b >= a ? 0.6 : -0.6); const one = Math.abs(b - a) / (v * sp) * 1000;
+          mot[k] = { a, b, D: Math.round(one * 2), dl: 0, t0 };
+          el("m-attr-anim", { attr, start: r3(a), end: r3(b), duration: mot[k].D, loop: "true", "ping-pong": "true", easing: "easeInOutSine", "start-time": t0 }, g); };
         let yb = rand(RG.ylo, RG.yhi); if (Math.abs(yb - p.oy) < 2.5) yb = p.oy > (RG.ylo + RG.yhi) / 2 ? RG.ylo + R0() * 1.5 : RG.yhi - R0() * 1.5;
-        axis("oy", p.gy, "y", 0, yb - p.oy, rand(1.0, 1.8), 1500, 4000);           // up and down, from where it rose to
-        axis("ox", p.gx, "x", 0, rand(-RG.wt, RG.wt), rand(0.45, 0.8), 1000, 3000);   // sideways
-        axis("oz", p.gz, "z", 0, rand(-RG.wr, RG.wr), rand(0.45, 0.8), 1000, 3000);   // in and out
+        axis("oy", p.gy, "y", 0, yb - p.oy, rand(0.8, 1.4));           // up and down, from where it rose to
+        axis("ox", p.gx, "x", 0, rand(-RG.wt, RG.wt), rand(0.35, 0.6));   // sideways
+        axis("oz", p.gz, "z", 0, rand(-RG.wr, RG.wr), rand(0.35, 0.6));   // in and out
         p.mot = mot; p.leg = null;
       }
       function rise(t) {
